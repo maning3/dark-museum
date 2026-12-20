@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DARK MUSEUM 入館測驗</title>
+<meta name="claude:search" content="A short adaptive personality questionnaire (Short Dark Triad, 27 items in Traditional Chinese) that picks the next question from your earlier answers and stops after about 15. Shows three result bands against a public data sample on a dark museum-style page. Also known as a Dark Triad quiz or computerized adaptive test.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1014;--panel:#171a21;--line:#2a2f3a;--text:#e8e6e1;--mute:#9aa0ab;--gold:#d8b46a;--red:#c8665a;
+--serif:'Noto Serif TC','Songti TC',serif;--sans:'Noto Sans TC','PingFang TC',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.7}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 80px}
+.brand{font-family:var(--mono);letter-spacing:.28em;font-size:12px;color:var(--gold);margin-bottom:28px}
+h1{font-family:var(--serif);font-weight:600;font-size:30px;line-height:1.35;margin:0 0 12px}
+h2{font-family:var(--serif);font-weight:600;font-size:22px;margin:0 0 8px}
+p{margin:0 0 14px}
+.mute{color:var(--mute);font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+.list{margin:0 0 18px;padding-left:20px;color:var(--mute);font-size:14.5px}
+.list li{margin-bottom:6px}
+button{font:inherit;color:var(--text);cursor:pointer}
+.btn{background:var(--gold);color:#17130a;border:0;border-radius:8px;padding:12px 22px;font-weight:500;font-size:16px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--mute);border:1px solid var(--line);padding:9px 16px;font-size:14px}
+.btn:focus-visible,.opt:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.check{display:flex;gap:10px;align-items:flex-start;margin:0 0 20px;font-size:14.5px;color:var(--text)}
+.check input{margin-top:6px;accent-color:var(--gold);width:18px;height:18px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;font-family:var(--mono);font-size:12px;color:var(--mute)}
+.bar{height:3px;background:var(--line);border-radius:2px;margin-bottom:30px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.q{font-family:var(--serif);font-size:24px;line-height:1.55;margin:0 0 6px;min-height:76px}
+.en{font-family:var(--mono);font-size:12.5px;color:var(--mute);margin-bottom:26px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:16px;width:100%}
+.opt:hover{border-color:var(--gold)}
+.opt b{font-family:var(--mono);color:var(--gold);font-weight:400;width:16px}
+.skip{margin-top:16px;display:flex;justify-content:space-between;align-items:center}
+.dim{margin:0 0 22px}
+.dim .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.dim .nm{font-family:var(--serif);font-size:18px}
+.dim .rm{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.track{position:relative;height:14px;background:var(--line);border-radius:7px;margin:10px 0 6px}
+.band{position:absolute;top:0;height:100%;background:rgba(216,180,106,.35);border-radius:7px}
+.dot{position:absolute;top:-3px;width:4px;height:20px;background:var(--gold);border-radius:2px;transform:translateX(-2px)}
+.ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--mute)}
+.notice{border-left:3px solid var(--red);padding:10px 14px;background:rgba(200,102,90,.08);font-size:14px;margin:22px 0}
+.hidden{display:none}
+.sr{position:absolute;left:-9999px}
+@media(max-width:520px){h1{font-size:25px}.q{font-size:21px;min-height:96px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app">
+
+<section id="s-intro">
+  <div class="brand">DARK MUSEUM · 入館測驗</div>
+  <h1>先回答幾個問題，<br>展廳才知道要掛哪些展品。</h1>
+  <p class="mute">這是一份人格量表（Short Dark Triad，SD3）。系統會依你的回答調整下一題，多數人大約答 15 題左右就會停止（最少 11 題，最多 27 題）。</p>
+  <div class="card">
+    <ul class="list">
+      <li>題目是標準量表的原句翻譯，每題用 1–5 表示同意程度。可以跳過任何不想答的題目。</li>
+      <li>這不是診斷，不能用來判斷任何人有沒有人格障礙或心理疾病。</li>
+      <li>你的分數會和公開資料（約一萬七千名網路自願受測者）比較，這個樣本不等於一般人口。</li>
+      <li>這個頁面不會把你的回答上傳或儲存，關掉視窗就消失。</li>
+    </ul>
+    <label class="check"><input type="checkbox" id="agree"><span>我了解以上說明，願意開始。</span></label>
+    <button class="btn" id="start" disabled>開始</button>
+  </div>
+</section>
+
+<section id="s-quiz" class="hidden">
+  <div class="top"><span id="count">第 1 題</span><span id="hint">可按鍵盤 1–5 作答</span></div>
+  <div class="bar"><i id="prog"></i></div>
+  <p class="q" id="qtext" aria-live="polite"></p>
+  <div class="en" id="qen"></div>
+  <div class="opts" id="opts"></div>
+  <div class="skip"><button class="btn ghost" id="skipbtn">這題不想回答</button><span class="mute" id="skipnote"></span></div>
+</section>
+
+<section id="s-result" class="hidden">
+  <div class="brand">DARK MUSEUM · 你的入館結果</div>
+  <h1>三條動線的位置</h1>
+  <p class="mute">下面的色帶是「大約落在哪個範圍」，不是一個精確的點。回答越多題，範圍越窄。</p>
+  <div id="dims"></div>
+  <div class="notice">這是量表分數，只代表你在這份量表題目上的自我報告，與公開樣本相比的位置。它不是診斷，也不能預測你會做什麼事。</div>
+  <button class="btn ghost" id="again">重新開始</button>
+</section>
+
+</main>
+
+<script>
+// SD3 自適應測驗引擎（GRM + EAP），與 engine.py 邏輯一致。
+// 作答值一律是「計分方向後」的值；用 keyResponse() 把原始作答轉過去。
+(function (root) {
+  const GRID = Array.from({ length: 161 }, (_, i) => -4 + i * 0.05);
+  let PRIOR = GRID.map(g => Math.exp(-g * g / 2));
+  const ps0 = PRIOR.reduce((a, b) => a + b, 0);
+  PRIOR = PRIOR.map(v => v / ps0);
+  const DIMS = ['M', 'N', 'P'];
+  const sig = x => 1 / (1 + Math.exp(-x));
+
+  function Bank(cal) {
+    this.items = cal.items;
+    this.dimItems = {};
+    DIMS.forEach(d => (this.dimItems[d] = Object.keys(cal.items).filter(k => cal.items[k].dim === d)));
+    this.loglik = {}; this.info = {};
+    Object.keys(cal.items).forEach(k => {
+      const { a, b } = cal.items[k];
+      const ll = [], inf = [];
+      GRID.forEach(g => {
+        const ps = [1, ...b.map(bk => sig(a * (g - bk))), 0];
+        const P = [], dps = ps.map(p => a * p * (1 - p));
+        let I = 0;
+        for (let c = 0; c < ps.length - 1; c++) {
+          const p = Math.max(ps[c] - ps[c + 1], 1e-12);
+          const dp = dps[c] - dps[c + 1];
+          I += dp * dp / p;
+          P.push(Math.log(Math.max(p, 1e-9)));
+        }
+        ll.push(P); inf.push(I);
+      });
+      this.loglik[k] = ll; this.info[k] = inf;
+    });
+    this.quant = {};
+    DIMS.forEach(d => (this.quant[d] = cal.dims[d].theta_quantiles_0_to_100));
+  }
+  Bank.prototype.percentile = function (d, th) {
+    const q = this.quant[d];
+    if (th <= q[0]) return 0;
+    if (th >= q[100]) return 100;
+    let i = 0;
+    while (i < 100 && !(q[i] <= th && th < q[i + 1])) i++;
+    const w = q[i + 1] - q[i];
+    return w > 0 ? i + (th - q[i]) / w : i;
+  };
+
+  function Session(bank, opt) {
+    opt = opt || {};
+    this.bank = bank;
+    this.seStop = opt.seStop || 0.45;
+    this.minPerDim = opt.minPerDim || 3;
+    this.maxTotal = opt.maxTotal || 27;
+    this.ll = {}; this.answered = {}; this.asked = [];
+    DIMS.forEach(d => { this.ll[d] = new Array(GRID.length).fill(0); this.answered[d] = 0; });
+  }
+  Session.prototype.update = function (item, keyed) {
+    const d = this.bank.items[item].dim;
+    this.asked.push(item);
+    if (keyed != null) {
+      const L = this.bank.loglik[item];
+      for (let g = 0; g < GRID.length; g++) this.ll[d][g] += L[g][keyed - 1];
+      this.answered[d]++;
+    }
+  };
+  Session.prototype.posterior = function (d) {
+    const ll = this.ll[d];
+    const mx = Math.max(...ll);
+    const p = ll.map((v, g) => Math.exp(v - mx) * PRIOR[g]);
+    const s = p.reduce((a, b) => a + b, 0);
+    return p.map(v => v / s);
+  };
+  Session.prototype.estimate = function (d) {
+    const p = this.posterior(d);
+    let th = 0; p.forEach((v, g) => (th += v * GRID[g]));
+    let va = 0; p.forEach((v, g) => (va += v * (GRID[g] - th) * (GRID[g] - th)));
+    return { theta: th, se: Math.sqrt(va) };
+  };
+  Session.prototype.remaining = function (d) {
+    return this.bank.dimItems[d].filter(k => this.asked.indexOf(k) < 0);
+  };
+  Session.prototype.dimDone = function (d) {
+    if (!this.remaining(d).length) return true;
+    if (this.answered[d] < this.minPerDim) return false;
+    return this.estimate(d).se < this.seStop;
+  };
+  Session.prototype.done = function () {
+    if (this.asked.length >= this.maxTotal) return true;
+    return DIMS.every(d => this.dimDone(d));
+  };
+  Session.prototype.nextItem = function () {
+    const need = DIMS.filter(d => this.answered[d] < this.minPerDim && this.remaining(d).length);
+    let d;
+    if (need.length) {
+      d = need.reduce((a, b) => (this.answered[b] < this.answered[a] ? b : a));
+    } else {
+      const open = DIMS.filter(x => !this.dimDone(x));
+      if (!open.length) return null;
+      d = open.reduce((a, b) => (this.estimate(b).se > this.estimate(a).se ? b : a));
+    }
+    const p = this.posterior(d);
+    let best = null, bv = -1;
+    this.remaining(d).forEach(k => {
+      let v = 0; const I = this.bank.info[k];
+      for (let g = 0; g < GRID.length; g++) v += p[g] * I[g];
+      if (v > bv) { bv = v; best = k; }
+    });
+    return best;
+  };
+  Session.prototype.result = function () {
+    const out = {};
+    DIMS.forEach(d => {
+      const e = this.estimate(d);
+      out[d] = {
+        theta: e.theta, se: e.se, n: this.answered[d],
+        pct: this.bank.percentile(d, e.theta),
+        pctLo: this.bank.percentile(d, e.theta - e.se),
+        pctHi: this.bank.percentile(d, e.theta + e.se)
+      };
+    });
+    return out;
+  };
+  const keyResponse = (bank, item, raw) => (bank.items[item].reversed ? 6 - raw : raw);
+
+  const api = { GRID, DIMS, Bank, Session, keyResponse };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.SD3Engine = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+const DATA = {"cal":{"items":{"M1":{"dim":"M","a":1.30929,"b":[-3.69048,-2.39296,-1.54153,0.19425],"reversed":false},"M2":{"dim":"M","a":2.21636,"b":[-1.71618,-0.8607,-0.26751,0.89372],"reversed":false},"M3":{"dim":"M","a":1.58816,"b":[-2.22025,-0.93263,0.00092,1.23898],"reversed":false},"M4":{"dim":"M","a":0.99698,"b":[-3.04252,-1.42982,-0.49799,1.60407],"reversed":false},"M5":{"dim":"M","a":2.92992,"b":[-1.50315,-0.8338,-0.35121,0.62031],"reversed":false},"M6":{"dim":"M","a":2.32324,"b":[-1.68571,-1.04638,-0.45612,0.62947],"reversed":false},"M7":{"dim":"M","a":1.52498,"b":[-3.50888,-2.60422,-1.86537,-0.20965],"reversed":false},"M8":{"dim":"M","a":1.64641,"b":[-1.88435,-0.64026,0.28048,1.37651],"reversed":false},"M9":{"dim":"M","a":1.84728,"b":[-2.78936,-1.90214,-1.14863,0.36671],"reversed":false},"N1":{"dim":"N","a":1.37849,"b":[-2.38314,-0.9848,0.12624,1.70586],"reversed":false},"N2":{"dim":"N","a":1.11277,"b":[-1.62095,-0.3859,0.64982,2.14749],"reversed":true},"N3":{"dim":"N","a":1.68518,"b":[-1.38688,0.01134,0.98341,2.11343],"reversed":false},"N4":{"dim":"N","a":1.52312,"b":[-1.29799,-0.03857,0.88995,2.06883],"reversed":false},"N5":{"dim":"N","a":1.38236,"b":[-2.49393,-1.28867,-0.25491,1.22087],"reversed":false},"N6":{"dim":"N","a":1.07524,"b":[-1.95912,-0.17045,0.63917,1.94385],"reversed":true},"N7":{"dim":"N","a":1.4132,"b":[-1.4829,-0.24845,0.5213,1.88709],"reversed":false},"N8":{"dim":"N","a":1.2609,"b":[-2.40211,-0.85491,-0.13985,1.09661],"reversed":true},"N9":{"dim":"N","a":1.29995,"b":[-2.63307,-1.22588,-0.12205,1.31921],"reversed":false},"P1":{"dim":"P","a":1.80958,"b":[-1.59471,-0.46973,0.30183,1.44178],"reversed":false},"P2":{"dim":"P","a":0.88432,"b":[-2.20161,-0.13431,0.95615,2.95858],"reversed":true},"P3":{"dim":"P","a":1.51907,"b":[-1.11503,0.14737,0.87641,1.85612],"reversed":false},"P4":{"dim":"P","a":1.2027,"b":[-0.74727,0.57937,1.35306,2.61343],"reversed":false},"P5":{"dim":"P","a":1.51436,"b":[-2.43649,-1.38449,-0.71982,0.92823],"reversed":false},"P6":{"dim":"P","a":1.98897,"b":[-1.50271,-0.37225,0.50183,1.52247],"reversed":false},"P7":{"dim":"P","a":0.61076,"b":[-0.90474,0.67964,1.3991,3.62342],"reversed":true},"P8":{"dim":"P","a":0.99505,"b":[-0.76963,0.04838,0.9871,2.08679],"reversed":false},"P9":{"dim":"P","a":1.92696,"b":[-1.08081,-0.04402,0.54203,1.37154],"reversed":false}},"dims":{"M":{"theta_quantiles_0_to_100":[-3.22591,-2.21074,-1.95837,-1.80935,-1.68165,-1.54923,-1.46694,-1.38833,-1.31176,-1.25407,-1.20513,-1.15655,-1.10638,-1.06543,-1.0227,-0.97848,-0.93866,-0.90073,-0.86173,-0.82542,-0.79112,-0.75727,-0.72931,-0.70049,-0.66282,-0.63059,-0.59961,-0.57012,-0.54115,-0.51227,-0.48204,-0.4499,-0.42139,-0.39787,-0.37303,-0.35223,-0.32285,-0.3008,-0.27461,-0.25104,-0.22882,-0.2074,-0.18388,-0.16132,-0.13817,-0.11046,-0.08964,-0.06794,-0.04273,-0.01625,0.00362,0.0288,0.04654,0.07106,0.08919,0.11624,0.14164,0.16518,0.18927,0.21384,0.23381,0.25511,0.27677,0.30536,0.32524,0.35295,0.38219,0.40734,0.43509,0.46542,0.48687,0.51361,0.54834,0.57563,0.60628,0.63855,0.67233,0.70704,0.74879,0.7794,0.8184,0.85889,0.88994,0.92921,0.97956,1.02419,1.06283,1.12534,1.15745,1.23873,1.27035,1.35918,1.40262,1.48836,1.53486,1.66344,1.7032,1.80082,2.05062,2.05062,2.05062]},"N":{"theta_quantiles_0_to_100":[-2.90521,-2.14051,-1.8567,-1.69518,-1.57943,-1.46461,-1.37577,-1.28969,-1.22361,-1.16025,-1.10511,-1.06012,-1.01338,-0.96651,-0.9298,-0.89105,-0.85179,-0.82263,-0.79484,-0.76376,-0.73251,-0.70795,-0.67956,-0.6543,-0.62781,-0.60405,-0.57949,-0.55215,-0.52947,-0.50291,-0.4783,-0.45226,-0.43308,-0.40984,-0.38279,-0.35955,-0.33615,-0.31203,-0.29217,-0.26933,-0.24661,-0.22435,-0.20427,-0.18401,-0.16586,-0.14389,-0.12034,-0.09976,-0.07688,-0.05366,-0.03026,-0.00786,0.01221,0.03339,0.05838,0.07794,0.09931,0.12141,0.14209,0.16449,0.18679,0.21313,0.23883,0.26316,0.28921,0.3145,0.34111,0.36401,0.38575,0.41124,0.43772,0.46424,0.49282,0.52025,0.55086,0.57888,0.61029,0.64267,0.67094,0.70567,0.74242,0.77586,0.81629,0.85252,0.89831,0.93633,0.98455,1.03442,1.07822,1.13062,1.19148,1.25013,1.33305,1.40095,1.50161,1.61669,1.73029,1.89633,2.11001,2.40928,2.74904]},"P":{"theta_quantiles_0_to_100":[-2.53379,-2.21921,-1.95905,-1.80659,-1.68876,-1.57028,-1.47874,-1.39673,-1.32459,-1.25844,-1.19893,-1.12966,-1.08227,-1.03041,-0.98688,-0.94056,-0.89914,-0.85737,-0.82091,-0.78509,-0.75029,-0.71365,-0.67796,-0.64902,-0.61714,-0.59116,-0.56435,-0.53511,-0.5098,-0.478,-0.45577,-0.42933,-0.4044,-0.37731,-0.35579,-0.33146,-0.30887,-0.28622,-0.26217,-0.23815,-0.21436,-0.19569,-0.17225,-0.14979,-0.128,-0.10113,-0.07836,-0.05857,-0.0384,-0.01657,0.00721,0.02955,0.05272,0.07668,0.10497,0.12513,0.14711,0.16755,0.18969,0.21192,0.23582,0.25626,0.27915,0.30333,0.3265,0.3518,0.37507,0.39805,0.41933,0.44334,0.46716,0.49141,0.51958,0.54819,0.57619,0.60468,0.63277,0.66212,0.69504,0.72445,0.75544,0.7863,0.81788,0.8539,0.88885,0.92672,0.9713,1.01818,1.07074,1.12241,1.17785,1.23645,1.3046,1.3718,1.4618,1.56349,1.68402,1.82574,2.02079,2.26233,2.75662]}}},"bank":{"_note":"en = SD3 原句 (Paulhus & Jones, 2011)，IRT 參數只對這些原句校準。zh = 本專案自行翻譯，尚未做過心理計量驗證，翻譯是否改變題意需另行檢查。reversed = 反向計分題。","scale_labels_zh":["完全不同意","不同意","中立","同意","完全同意"],"dims":{"M":{"name_zh":"馬基維利主義","room":"操盤者之室"},"N":{"name_zh":"自戀","room":"鏡像之室"},"P":{"name_zh":"精神病態相關傾向","room":"無聲之室"}},"items":{"M1":{"en":"It's not wise to tell your secrets.","zh":"別輕易把自己的祕密說出去，才是明智的。","reversed":false},"M2":{"en":"I like to use clever manipulation to get my way.","zh":"我喜歡用聰明的操弄手段來達成我的目的。","reversed":false},"M3":{"en":"Whatever it takes, you must get the important people on your side.","zh":"不論用什麼方法，都必須讓重要的人站在你這邊。","reversed":false},"M4":{"en":"Avoid direct conflict with others because they may be useful in the future.","zh":"要避免與人正面衝突，因為對方將來可能派得上用場。","reversed":false},"M5":{"en":"It's wise to keep track of information that you can use against people later.","zh":"把日後可以用來對付別人的資訊記下來，是明智的。","reversed":false},"M6":{"en":"You should wait for the right time to get back at people.","zh":"你應該等到適當的時機，再向別人報復。","reversed":false},"M7":{"en":"There are things you should hide from other people because they don't need to know.","zh":"有些事情應該對別人隱瞞，因為他們不需要知道。","reversed":false},"M8":{"en":"Make sure your plans benefit you, not others.","zh":"要確保你的計畫是對你有利，而不是對別人有利。","reversed":false},"M9":{"en":"Most people can be manipulated.","zh":"大多數的人都是可以被操弄的。","reversed":false},"N1":{"en":"People see me as a natural leader.","zh":"別人認為我天生就是領導者。","reversed":false},"N2":{"en":"I hate being the center of attention.","zh":"我討厭成為注目的焦點。","reversed":true},"N3":{"en":"Many group activities tend to be dull without me.","zh":"很多團體活動少了我就會變得很無聊。","reversed":false},"N4":{"en":"I know that I am special because everyone keeps telling me so.","zh":"我知道自己很特別，因為大家都一直這樣告訴我。","reversed":false},"N5":{"en":"I like to get acquainted with important people.","zh":"我喜歡結識重要的人物。","reversed":false},"N6":{"en":"I feel embarrassed if someone compliments me.","zh":"被人稱讚的時候，我會覺得尷尬。","reversed":true},"N7":{"en":"I have been compared to famous people.","zh":"我曾經被拿來和名人相比。","reversed":false},"N8":{"en":"I am an average person.","zh":"我是一個普通人。","reversed":true},"N9":{"en":"I insist on getting the respect I deserve.","zh":"我堅持要得到我應得的尊重。","reversed":false},"P1":{"en":"I like to get revenge on authorities.","zh":"我喜歡向掌權的人報復。","reversed":false},"P2":{"en":"I avoid dangerous situations.","zh":"我會避開危險的情境。","reversed":true},"P3":{"en":"Payback needs to be quick and nasty.","zh":"報復必須又快又狠。","reversed":false},"P4":{"en":"People often say I'm out of control.","zh":"別人常說我失控。","reversed":false},"P5":{"en":"It's true that I can be mean to others.","zh":"我確實有可能對別人很刻薄。","reversed":false},"P6":{"en":"People who mess with me always regret it.","zh":"惹到我的人，最後都會後悔。","reversed":false},"P7":{"en":"I have never gotten into trouble with the law.","zh":"我從來沒有惹上過法律上的麻煩。","reversed":true},"P8":{"en":"I enjoy having sex with people I hardly know.","zh":"我喜歡和幾乎不認識的人發生性行為。","reversed":false},"P9":{"en":"I'll say anything to get what I want.","zh":"為了得到我想要的，我什麼話都說得出口。","reversed":false}}}};
+const E = window.SD3Engine;
+const bank = new E.Bank(DATA.cal);
+const $ = id => document.getElementById(id);
+let sess = null, cur = null;
+const SHOW = id => ['s-intro', 's-quiz', 's-result'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+
+$('agree').addEventListener('change', e => ($('start').disabled = !e.target.checked));
+$('start').addEventListener('click', start);
+$('again').addEventListener('click', () => { $('agree').checked = false; $('start').disabled = true; SHOW('s-intro'); });
+$('skipbtn').addEventListener('click', () => answer(null));
+
+function start() { sess = new E.Session(bank, { seStop: 0.45, minPerDim: 3 }); SHOW('s-quiz'); next(); }
+
+function next() {
+  if (sess.done()) return finish();
+  cur = sess.nextItem();
+  if (!cur) return finish();
+  const it = DATA.bank.items[cur];
+  $('qtext').textContent = it.zh;
+  $('qen').textContent = it.en;
+  $('count').textContent = '第 ' + (sess.asked.length + 1) + ' 題';
+  $('prog').style.width = Math.min(95, (sess.asked.length / 18) * 100) + '%';
+  const box = $('opts'); box.innerHTML = '';
+  DATA.bank.scale_labels_zh.forEach((lab, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.type = 'button';
+    b.innerHTML = '<b>' + (i + 1) + '</b><span>' + lab + '</span>';
+    b.addEventListener('click', () => answer(i + 1));
+    box.appendChild(b);
+  });
+}
+
+function answer(raw) {
+  if (!cur) return;
+  const keyed = raw == null ? null : E.keyResponse(bank, cur, raw);
+  sess.update(cur, keyed);
+  cur = null;
+  next();
+}
+
+document.addEventListener('keydown', e => {
+  if ($('s-quiz').classList.contains('hidden') || !cur) return;
+  if (e.key >= '1' && e.key <= '5') answer(+e.key);
+});
+
+function band(p) { return p < 35 ? '低於多數人' : p > 65 ? '高於多數人' : '接近多數人'; }
+
+function finish() {
+  $('prog').style.width = '100%';
+  const r = sess.result(), box = $('dims'); box.innerHTML = '';
+  E.DIMS.forEach(d => {
+    const m = DATA.bank.dims[d], x = r[d];
+    const lo = Math.round(x.pctLo), hi = Math.round(x.pctHi), mid = Math.round(x.pct);
+    const el = document.createElement('div'); el.className = 'dim';
+    el.innerHTML =
+      '<div class="hd"><span class="nm">' + m.name_zh + '</span><span class="rm">' + m.room + ' · 答了 ' + x.n + ' 題</span></div>' +
+      '<div class="track"><div class="band" style="left:' + lo + '%;width:' + Math.max(2, hi - lo) + '%"></div><div class="dot" style="left:' + mid + '%"></div></div>' +
+      '<div class="ticks"><span>0</span><span>50</span><span>100</span></div>' +
+      '<p class="mute" style="margin-top:8px">在公開樣本中大約落在第 ' + mid + ' 百分位（合理範圍 ' + lo + '–' + hi + '）。' +
+      (x.n < 3 ? '回答題數太少，這項不列入判讀。' : band(mid) + '。') + '</p>';
+    box.appendChild(el);
+  });
+  SHOW('s-result');
+  window.__result = r;
+}
+window.__sess = () => sess;
+</script>
+</body>
+</html>

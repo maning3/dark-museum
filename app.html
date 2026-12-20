@@ -1,0 +1,2234 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DARK MUSEUM</title>
+<meta name="claude:search" content="A short adaptive personality questionnaire (Short Dark Triad, 27 items in Traditional Chinese) that picks the next question from your earlier answers and stops after about 15. It then turns your answers into twelve exhibits hung in a walkable 3D night museum with four rooms, each exhibit showing which answers it came from. Also known as a Dark Triad quiz or an interactive 3D gallery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1014;--panel:#171a21;--line:#2a2f3a;--text:#e8e6e1;--mute:#9aa0ab;--gold:#d8b46a;--red:#c8665a;
+--serif:'Noto Serif TC','Songti TC',serif;--sans:'Noto Sans TC','PingFang TC',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.7}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 80px}
+.brand{font-family:var(--mono);letter-spacing:.28em;font-size:12px;color:var(--gold);margin-bottom:28px}
+h1{font-family:var(--serif);font-weight:600;font-size:30px;line-height:1.35;margin:0 0 12px}
+h2{font-family:var(--serif);font-weight:600;font-size:22px;margin:0 0 8px}
+p{margin:0 0 14px}
+.mute{color:var(--mute);font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+.list{margin:0 0 18px;padding-left:20px;color:var(--mute);font-size:14.5px}
+.list li{margin-bottom:6px}
+button{font:inherit;color:var(--text);cursor:pointer}
+.btn{background:var(--gold);color:#17130a;border:0;border-radius:8px;padding:12px 22px;font-weight:500;font-size:16px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--mute);border:1px solid var(--line);padding:9px 16px;font-size:14px}
+.btn:focus-visible,.opt:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.check{display:flex;gap:10px;align-items:flex-start;margin:0 0 20px;font-size:14.5px;color:var(--text)}
+.check input{margin-top:6px;accent-color:var(--gold);width:18px;height:18px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;font-family:var(--mono);font-size:12px;color:var(--mute)}
+.bar{height:3px;background:var(--line);border-radius:2px;margin-bottom:30px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.story{font-size:15.5px;line-height:1.85;color:var(--text);background:var(--panel);border-left:3px solid var(--gold);border-radius:6px;padding:14px 16px;margin:0 0 18px;min-height:78px}
+.q{font-family:var(--serif);font-size:21px;line-height:1.55;margin:0 0 14px}
+.orig{margin:0 0 20px;font-size:12.5px;color:var(--mute)}
+.orig summary{cursor:pointer;width:max-content}
+.en{font-family:var(--mono);font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.6}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:16px;width:100%}
+.opt:hover{border-color:var(--gold)}
+.opt b{font-family:var(--mono);color:var(--gold);font-weight:400;width:16px}
+.skip{margin-top:16px;display:flex;justify-content:space-between;align-items:center}
+.dim{margin:0 0 22px}
+.dim .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.dim .nm{font-family:var(--serif);font-size:18px}
+.dim .rm{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.track{position:relative;height:14px;background:var(--line);border-radius:7px;margin:10px 0 6px}
+.band{position:absolute;top:0;height:100%;background:rgba(216,180,106,.35);border-radius:7px}
+.dot{position:absolute;top:-3px;width:4px;height:20px;background:var(--gold);border-radius:2px;transform:translateX(-2px)}
+.ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--mute)}
+.notice{border-left:3px solid var(--red);padding:10px 14px;background:rgba(200,102,90,.08);font-size:14px;margin:22px 0}
+.hidden{display:none}
+.sr{position:absolute;left:-9999px}
+@media(max-width:520px){h1{font-size:25px}.q{font-size:21px;min-height:96px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+#museum {
+  position: fixed; inset: 0; z-index: 50;
+  color-scheme: dark;
+  --bg: #0c0e13; --panel: #13161e; --panel-2: #1a1e28; --ink: #ebe8e1; --ink-2: #a5a39b; --line: #2b303c;
+  --accent: #ebe8e1;
+  --serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.6; overflow: hidden;
+}
+#museum[hidden] { display: none; }
+#museum #m-stage { position: absolute; inset: 0; }
+#museum canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#museum canvas.dragging { cursor: grabbing; }
+#museum canvas.over { cursor: pointer; }
+#museum .hud { position: absolute; top: 0; left: 0; right: 0; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; pointer-events: none; background: linear-gradient(to bottom, rgba(12,14,19,.88), rgba(12,14,19,0)); }
+#museum .hud > * { pointer-events: auto; }
+#museum .mbrand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+#museum .mbrand h1 { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 18px; letter-spacing: .18em; }
+#museum .sample { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--ink-2); border: 1px solid var(--line); padding: 1px 8px; border-radius: 99px; }
+#museum .back { font: inherit; font-size: 13px; color: var(--ink); background: rgba(19,22,30,.82); border: 1px solid var(--line); border-radius: 99px; padding: 3px 12px; cursor: pointer; }
+#museum .back:hover { border-color: var(--ink-2); }
+#museum .where { font-size: 13px; color: var(--ink-2); min-height: 1.6em; }
+#museum .where b { font-family: var(--serif); font-weight: 500; font-size: 15px; margin-right: 6px; }
+#museum nav { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; max-width: 100%; scrollbar-width: none; }
+#museum nav::-webkit-scrollbar { display: none; }
+#museum nav button { flex: none; font: inherit; font-size: 13px; color: var(--ink); background: rgba(19,22,30,.82); border: 1px solid var(--line); border-radius: 99px; padding: 5px 14px; cursor: pointer; }
+#museum nav button[aria-current="true"] { border-color: var(--c, var(--ink)); color: var(--c, var(--ink)); background: var(--panel-2); }
+#museum nav button:hover { border-color: var(--ink-2); }
+#museum button:focus-visible { outline: 2px solid #f0c987; outline-offset: 2px; }
+#museum .mhint { position: absolute; left: 0; bottom: 0; padding: 14px 16px; font-size: 12px; color: var(--ink-2); letter-spacing: .04em; pointer-events: none; text-shadow: 0 1px 6px #000; }
+#museum #m-panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(380px, 100%); background: var(--panel); border-left: 1px solid var(--line); overflow-y: auto; padding: 20px 22px; box-sizing: border-box; animation: m-slide .28s ease-out; }
+#museum #m-panel[hidden] { display: none; }
+@keyframes m-slide { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+#museum .ptop { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+#museum .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: .08em; }
+#museum #m-panel h2 { font-family: var(--serif); font-weight: 700; font-size: 26px; line-height: 1.25; margin: 10px 0 2px; text-wrap: balance; }
+#museum #m-panel .room { color: var(--ink-2); font-size: 13px; margin: 0 0 18px; }
+#museum #m-panel blockquote { margin: 0 0 22px; padding: 0 0 0 14px; border-left: 2px solid var(--accent); font-family: var(--serif); font-size: 17px; line-height: 1.75; }
+#museum #m-panel h3 { font-size: 12px; letter-spacing: .12em; color: var(--ink-2); font-weight: 500; margin: 0 0 8px; }
+#museum #m-panel ul { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+#museum #m-panel li { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; font-size: 14px; }
+#museum .tag { font-size: 11px; line-height: 1.7; padding: 0 7px; white-space: nowrap; border: 1px solid var(--ink-2); color: var(--ink); }
+#museum .tag.score { border-radius: 2px; background: var(--panel-2); }
+#museum .tag.obs { border-radius: 99px; }
+#museum .tag.ai { border-style: dashed; border-radius: 2px; color: var(--ink-2); }
+#museum #m-panel p.desc { font-family: var(--serif); font-size: 15px; line-height: 1.9; margin: 0 0 14px; color: var(--ink); }
+#museum .ask { background: var(--panel-2); padding: 14px 16px; border-radius: 6px; margin-bottom: 18px; font-family: var(--serif); }
+#museum .ask small { display: block; font-family: var(--sans); font-size: 12px; letter-spacing: .12em; color: var(--ink-2); margin-bottom: 4px; }
+#museum .note { font-size: 12px; color: var(--ink-2); margin: 0; }
+#museum .close { font: inherit; font-size: 13px; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 99px; padding: 3px 12px; cursor: pointer; }
+#museum .close:hover { border-color: var(--ink-2); }
+#museum .sitbtn { position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%); font: inherit; font-size: 15px; color: var(--ink); background: rgba(19,22,30,.9); border: 1px solid var(--accent); border-radius: 99px; padding: 8px 22px; cursor: pointer; }
+#museum .sitbtn[hidden] { display: none; }
+#museum .welcome { position: absolute; left: 50%; top: 148px; transform: translateX(-50%); z-index: 4; width: min(380px, calc(100% - 32px)); background: rgba(19,22,30,.95); border: 1px solid var(--wc, var(--accent)); border-radius: 14px; padding: 16px 18px 14px; box-shadow: 0 14px 44px rgba(0,0,0,.5); }
+#museum .welcome[hidden] { display: none; }
+#museum .welcome h2 { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 18px; color: var(--wc, var(--ink)); }
+#museum .welcome .wsub { font-size: 12px; color: var(--ink-2); letter-spacing: .06em; margin-top: 2px; }
+#museum .welcome p { margin: 10px 0 12px; font-size: 14px; line-height: 1.7; }
+#museum .welcome button { font: inherit; font-size: 13px; color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); border-radius: 99px; padding: 5px 18px; cursor: pointer; }
+#museum .welcome button:hover { border-color: var(--ink-2); }
+#museum .sitbtn:hover { background: var(--panel-2); }
+#museum.sheet .sitbtn { bottom: calc(56% + 14px); }
+#museum #m-fallback { position: absolute; inset: 0; display: none; padding: 120px 16px 24px; overflow-y: auto; }
+#museum #m-fallback p { color: var(--ink-2); max-width: 46ch; }
+#museum #m-fallback ul { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; max-width: 46ch; }
+#museum #m-fallback button { width: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; cursor: pointer; }
+#museum.nogl canvas { display: none; }
+#museum.nogl #m-fallback { display: block; }
+@media (max-width: 720px) {
+  #museum #m-panel { top: auto; width: 100%; height: 56%; border-left: 0; border-top: 1px solid var(--line); animation-name: m-rise; }
+  @keyframes m-rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+  #museum.sheet #m-stage { bottom: 56%; }
+  #museum.sheet nav { display: none; }
+  #museum .mhint { display: none; }
+  #museum .mbrand h1 { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { #museum #m-panel { animation: none; } }
+
+#museum .welcome p.orbrow { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 14px; }
+#museum .welcome .orbdot { flex: none; width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
+
+</style>
+</head>
+<body>
+<main class="wrap" id="app">
+
+<section id="s-intro">
+  <div class="brand">DARK MUSEUM · 入館測驗</div>
+  <h1>先回答幾個問題，<br>展廳才知道要掛哪些展品。</h1>
+  <p class="mute">這是一份以情境故事呈現的人格量表（Short Dark Triad，SD3）。系統會依你的回答調整下一題，平均約 17 題就會停止（最少 11 題，最多 27 題）。題目順序每次都會不一樣。</p>
+  <div class="card">
+    <ul class="list">
+      <li>每一題是一個情境故事加一個兩難選擇，選項由一端排到另一端，請選最接近你的那一個。故事和選項是自編的，計分依據的是它背後對應的標準量表題。可以跳過任何不想答的題目。</li>
+      <li>這不是診斷，不能用來判斷任何人有沒有人格障礙或心理疾病。</li>
+      <li>你的分數會和公開資料（約一萬七千名網路自願受測者）比較，這個樣本不等於一般人口。</li>
+      <li>這個頁面不會把你的回答上傳或儲存，關掉視窗就消失。</li>
+    </ul>
+    <label class="check"><input type="checkbox" id="agree"><span>我了解以上說明，願意開始。</span></label>
+    <button class="btn" id="start" disabled>開始</button>
+  </div>
+</section>
+
+<section id="s-quiz" class="hidden">
+  <div class="top"><span id="count">第 1 題</span><span id="hint">按鍵盤 1–5 作答，Backspace 回上一題</span></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="story" id="story"></div>
+  <p class="q" id="qtext" aria-live="polite"></p>
+  <div class="opts" id="opts"></div>
+  <div class="skip"><span><button class="btn ghost" id="backbtn" type="button" disabled>← 上一題</button> <button class="btn ghost" id="skipbtn">這題不想回答</button></span><span class="mute" id="skipnote"></span></div>
+</section>
+
+<section id="s-result" class="hidden">
+  <div class="brand">DARK MUSEUM · 你的入館結果</div>
+  <h1>三條動線的位置</h1>
+  <p class="mute">下面的色帶是「大約落在哪個範圍」，不是一個精確的點。回答越多題，範圍越窄。</p>
+  <div id="dims"></div>
+  <div class="notice">這是量表分數，只代表你在這份量表題目上的自我報告，與公開樣本相比的位置。它不是診斷，也不能預測你會做什麼事。</div>
+  <p class="mute" id="exinfo"></p>
+  <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn" id="enter">進入你的展廳</button><button class="btn ghost" id="again">重新開始</button></div>
+</section>
+
+</main>
+<div id="museum" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+// SD3 自適應測驗引擎（GRM + EAP），與 engine.py 邏輯一致。
+// 作答值一律是「計分方向後」的值；用 keyResponse() 把原始作答轉過去。
+(function (root) {
+  const GRID = Array.from({ length: 161 }, (_, i) => -4 + i * 0.05);
+  let PRIOR = GRID.map(g => Math.exp(-g * g / 2));
+  const ps0 = PRIOR.reduce((a, b) => a + b, 0);
+  PRIOR = PRIOR.map(v => v / ps0);
+  const DIMS = ['M', 'N', 'P'];
+  const sig = x => 1 / (1 + Math.exp(-x));
+
+  function Bank(cal) {
+    this.items = cal.items;
+    this.dimItems = {};
+    DIMS.forEach(d => (this.dimItems[d] = Object.keys(cal.items).filter(k => cal.items[k].dim === d)));
+    this.loglik = {}; this.info = {};
+    Object.keys(cal.items).forEach(k => {
+      const { a, b } = cal.items[k];
+      const ll = [], inf = [];
+      GRID.forEach(g => {
+        const ps = [1, ...b.map(bk => sig(a * (g - bk))), 0];
+        const P = [], dps = ps.map(p => a * p * (1 - p));
+        let I = 0;
+        for (let c = 0; c < ps.length - 1; c++) {
+          const p = Math.max(ps[c] - ps[c + 1], 1e-12);
+          const dp = dps[c] - dps[c + 1];
+          I += dp * dp / p;
+          P.push(Math.log(Math.max(p, 1e-9)));
+        }
+        ll.push(P); inf.push(I);
+      });
+      this.loglik[k] = ll; this.info[k] = inf;
+    });
+    this.quant = {};
+    DIMS.forEach(d => (this.quant[d] = cal.dims[d].theta_quantiles_0_to_100));
+  }
+  Bank.prototype.percentile = function (d, th) {
+    const q = this.quant[d];
+    if (th <= q[0]) return 0;
+    if (th >= q[100]) return 100;
+    let i = 0;
+    while (i < 100 && !(q[i] <= th && th < q[i + 1])) i++;
+    const w = q[i + 1] - q[i];
+    return w > 0 ? i + (th - q[i]) / w : i;
+  };
+
+  function Session(bank, opt) {
+    opt = opt || {};
+    this.bank = bank;
+    this.seStop = opt.seStop || 0.45;
+    this.minPerDim = opt.minPerDim || 3;
+    this.maxTotal = opt.maxTotal || 27;
+    // topK>1：在資訊量最高的前 k 題裡隨機挑；shuffle：維度輪流順序隨機。預設都關閉，結果可重現。
+    this.topK = opt.topK || 1;
+    this.shuffle = !!opt.shuffle;
+    this.rng = opt.rng || Math.random;
+    this.ll = {}; this.answered = {}; this.asked = [];
+    DIMS.forEach(d => { this.ll[d] = new Array(GRID.length).fill(0); this.answered[d] = 0; });
+  }
+  Session.prototype.update = function (item, keyed) {
+    const d = this.bank.items[item].dim;
+    this.asked.push(item);
+    if (keyed != null) {
+      const L = this.bank.loglik[item];
+      for (let g = 0; g < GRID.length; g++) this.ll[d][g] += L[g][keyed - 1];
+      this.answered[d]++;
+    }
+  };
+  Session.prototype.posterior = function (d) {
+    const ll = this.ll[d];
+    const mx = Math.max(...ll);
+    const p = ll.map((v, g) => Math.exp(v - mx) * PRIOR[g]);
+    const s = p.reduce((a, b) => a + b, 0);
+    return p.map(v => v / s);
+  };
+  Session.prototype.estimate = function (d) {
+    const p = this.posterior(d);
+    let th = 0; p.forEach((v, g) => (th += v * GRID[g]));
+    let va = 0; p.forEach((v, g) => (va += v * (GRID[g] - th) * (GRID[g] - th)));
+    return { theta: th, se: Math.sqrt(va) };
+  };
+  Session.prototype.remaining = function (d) {
+    return this.bank.dimItems[d].filter(k => this.asked.indexOf(k) < 0);
+  };
+  Session.prototype.dimDone = function (d) {
+    if (!this.remaining(d).length) return true;
+    if (this.answered[d] < this.minPerDim) return false;
+    return this.estimate(d).se < this.seStop;
+  };
+  Session.prototype.done = function () {
+    if (this.asked.length >= this.maxTotal) return true;
+    return DIMS.every(d => this.dimDone(d));
+  };
+  Session.prototype.nextItem = function () {
+    const need = DIMS.filter(d => this.answered[d] < this.minPerDim && this.remaining(d).length);
+    let d;
+    if (need.length) {
+      const m = Math.min(...need.map(x => this.answered[x]));
+      const cands = need.filter(x => this.answered[x] === m);
+      d = this.shuffle ? cands[Math.floor(this.rng() * cands.length)] : cands[0];
+    } else {
+      const open = DIMS.filter(x => !this.dimDone(x));
+      if (!open.length) return null;
+      d = open.reduce((a, b) => (this.estimate(b).se > this.estimate(a).se ? b : a));
+    }
+    const p = this.posterior(d);
+    const scored = this.remaining(d).map(k => {
+      let v = 0; const I = this.bank.info[k];
+      for (let g = 0; g < GRID.length; g++) v += p[g] * I[g];
+      return { k, v };
+    });
+    scored.sort((a, b) => b.v - a.v);   // 穩定排序：同分時維持題庫順序，與 Python 版一致
+    const top = scored.slice(0, Math.max(1, this.topK));
+    return top.length > 1 ? top[Math.floor(this.rng() * top.length)].k : top[0].k;
+  };
+  Session.prototype.result = function () {
+    const out = {};
+    DIMS.forEach(d => {
+      const e = this.estimate(d);
+      out[d] = {
+        theta: e.theta, se: e.se, n: this.answered[d],
+        pct: this.bank.percentile(d, e.theta),
+        pctLo: this.bank.percentile(d, e.theta - e.se),
+        pctHi: this.bank.percentile(d, e.theta + e.se)
+      };
+    });
+    return out;
+  };
+  const keyResponse = (bank, item, raw) => (bank.items[item].reversed ? 6 - raw : raw);
+
+  const api = { GRID, DIMS, Bank, Session, keyResponse };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.SD3Engine = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+// 遮罩自編碼器的瀏覽器端前向運算。權重是用 17,715 位真實 SD3 受測者訓練出來的（見 nn_train.py 與 README）。
+// 輸入：已作答題目（計分方向 1–5）；輸出：6 維潛在座標（已標準化）、全部 27 題各選項的預測機率與預測期望值。
+(function (root) {
+  function decode(model) {
+    var W = {};
+    Object.keys(model.tensors).forEach(function (k) {
+      var t = model.tensors[k], bin = atob(t.b64), n = bin.length, a = new Float32Array(n);
+      for (var i = 0; i < n; i++) { var v = bin.charCodeAt(i); if (v > 127) v -= 256; a[i] = v * t.scale; }
+      W[k] = a;
+    });
+    return W;
+  }
+  function dense(x, W, b, nin, nout, relu) {
+    var y = new Float32Array(nout), i, o;
+    for (o = 0; o < nout; o++) y[o] = b[o];
+    for (i = 0; i < nin; i++) { var xi = x[i]; if (xi === 0) continue; var row = i * nout; for (o = 0; o < nout; o++) y[o] += xi * W[row + o]; }
+    if (relu) for (o = 0; o < nout; o++) if (y[o] < 0) y[o] = 0;
+    return y;
+  }
+  function NN(model) {
+    this.m = model; this.W = decode(model); this.items = model.items; this.K = model.items.length;
+    this.idx = {}; var self = this; model.items.forEach(function (k, j) { self.idx[k] = j; });
+  }
+  // answers: { 'M1': 3, ... } 只放有作答的題（計分方向）。回傳 { z:[6], p:[27][5], ev:[27], obs:[27] }
+  NN.prototype.predict = function (answers) {
+    var K = this.K, W = this.W, x = new Float32Array(K * 6), obs = [], j;
+    for (j = 0; j < K; j++) {
+      var a = answers[this.items[j]];
+      if (a != null) { x[j * 5 + (a - 1)] = 1; x[K * 5 + j] = 1; obs.push(1); } else obs.push(0);
+    }
+    var d = this.m.dims;
+    var h1 = dense(x, W.W1, W.b1, d[0], d[1], true), h2 = dense(h1, W.W2, W.b2, d[1], d[2], true);
+    var zr = dense(h2, W.W3, W.b3, d[2], d[3], false), z = [];
+    for (j = 0; j < d[3]; j++) z.push((zr[j] - this.m.zmean[j]) / this.m.zstd[j]);
+    var d1 = dense(zr, W.V1, W.c1, d[3], d[2], true), d2 = dense(d1, W.V2, W.c2, d[2], d[1], true), lo = dense(d2, W.V3, W.c3, d[1], K * 5, false);
+    var p = [], ev = [], evOf = {}, pOf = {};
+    for (j = 0; j < K; j++) {
+      var mx = -1e9, c, s = 0, e = 0, row = [];
+      for (c = 0; c < 5; c++) if (lo[j * 5 + c] > mx) mx = lo[j * 5 + c];
+      for (c = 0; c < 5; c++) { row.push(Math.exp(lo[j * 5 + c] - mx)); s += row[c]; }
+      for (c = 0; c < 5; c++) { row[c] /= s; e += row[c] * (c + 1); }
+      p.push(row); ev.push(e); evOf[this.items[j]] = e; pOf[this.items[j]] = row;
+    }
+    return { z: z, p: p, ev: ev, obs: obs, evOf: evOf, pOf: pOf };
+  };
+  // 答題型態：每個維度 9 題的作答輪廓（有答用實際作答、沒答用推測），減去自己的平均後，依與 8 個型態中心的距離由近到遠排序；D 用 6 維座標 z。
+  NN.prototype.types = function (pred, answers) {
+    var T = this.m.types, out = {}, self = this;
+    if (!T) return null;
+    function rank(vec, C) { return C.map(function (c, k) { var s = 0; for (var i = 0; i < c.length; i++) s += (vec[i] - c[i]) * (vec[i] - c[i]); return [k, s]; }).sort(function (a, b) { return a[1] - b[1]; }).map(function (x) { return x[0]; }); }
+    ['M', 'N', 'P'].forEach(function (d) {
+      var prof = [], mean = 0, i;
+      for (i = 1; i <= 9; i++) { var k = d + i, a = answers[k]; prof.push(a != null ? a : pred.evOf[k]); }
+      prof.forEach(function (v) { mean += v / 9; });
+      out[d] = { rank: rank(prof.map(function (v) { return v - mean; }), T[d].C), share: T[d].share };
+    });
+    out.Z = { rank: rank(pred.z, T.Z.C), share: T.Z.share };
+    return out;
+  };
+  var api = { NN: NN };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SD3NN = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+// 展品生成器：把測驗作答轉成展品清單。展品說明（desc）是依分數區間、答題型態與各題主題組合的固定文案，不使用 LLM。
+// ev（依據）仍保留在資料裡供測試與報告使用，展廳的說明面板不顯示。
+(function (root) {
+  const DIM_ROOM = { N: 'A', M: 'B', P: 'C' };
+  const DIM_NAME = { N: '自戀', M: '馬基維利主義', P: '精神病態相關傾向' };
+  const ROOM_ORDER = ['A', 'B', 'C'];
+  const DIM_OF_ROOM = { A: 'N', B: 'M', C: 'P' };
+  // 兩題相對於預期的偏離差距達此值才算「方向相反」；在 400 位真實受測者上約 27% 會出現（2.0 時 84%，太常見）
+  const PAIR_GAP = 3.5;
+  const WALLS = ['far', 'left', 'right'];
+  const KIND = { A: 'mirror', B: 'chess', C: 'void', D: 'split' };
+
+  const BAND_QUOTE = {
+    N: { low: '在這幾題裡，你比多數人更不願意站在鏡子前。', mid: '你對「被看見」這件事的態度，和多數人差不多。', high: '在這幾題裡，你比多數人更自在地承認自己想被看見。' },
+    M: { low: '你比多數人更不傾向把人際關係當成需要經營的棋局。', mid: '你對「留一手、看時機」這類想法的接受程度，和多數人差不多。', high: '你比多數人更認同「事情要先算過再做」這類策略性的想法。' },
+    P: { low: '你比多數人更避開冒險、報復和踩線的想法。', mid: '你對冒險、報復這類想法的認同程度，和多數人差不多。', high: '你比多數人更認同直接、強硬或冒險的說法。' }
+  };
+  const SCORE_TITLE = { N: '鏡前的位置', M: '棋盤上的位置', P: '邊界的位置' };
+  const ASK = {
+    score: { N: '你希望被看見的方式，是你自己選的，還是別人期待的？', M: '留一手，讓你多得到了什麼，又少了什麼？', P: '你的邊界是誰決定的？' },
+    strong: '朋友如果替你填這一題，他會選同一個答案嗎？',
+    surprise: '這題的答案，和你其他的答案不太一樣。你覺得是為什麼？',
+    shape: '三項裡你最想多知道哪一項？為什麼？',
+    pair: '這兩個答案同時為真，你會怎麼解釋？',
+    edge: '如果下次再做一次，你覺得哪一項最可能變？'
+  };
+
+  function band(p) { return p < 35 ? 'low' : p > 65 ? 'high' : 'mid'; }
+  function hash(s) { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return (h % 97) + 1; }
+  function gridIndex(theta) { return Math.max(0, Math.min(160, Math.round((theta + 4) / 0.05))); }
+  const rawOf = (bank, item, keyed) => (bank.items[item].reversed ? 6 - keyed : keyed);
+
+  // 每題相對於 theta 估計的預期作答與意外程度（計分方向）
+  function itemStats(bank, sess, d, log) {
+    const th = sess.estimate(d).theta, gi = gridIndex(th);
+    return log.filter(l => bank.items[l.item].dim === d && l.keyed != null).map(l => {
+      const ll = bank.loglik[l.item][gi];
+      const p = ll.map(Math.exp);
+      const sum = p.reduce((a, b) => a + b, 0);
+      let e = 0; p.forEach((v, k) => (e += (k + 1) * v / sum));
+      return { item: l.item, raw: l.raw, keyed: l.keyed, expected: e, resid: l.keyed - e, surprise: -ll[l.keyed - 1], a: bank.items[l.item].a };
+    });
+  }
+
+  /* ---------- 展品說明：展品反映的內在狀態，以及你可能是怎樣的人 ---------- */
+  // 每題：主題、偏高（較有該傾向）時的意思、偏低時的意思。計分方向，已處理反向題。不引用原句。
+  const ITEM_TXT = {
+    M1: ['守住祕密', '你習慣把真正重要的事留在心裡，信任需要時間才會交出去', '你不太把祕密當成需要防守的東西，願意讓人看見你的底牌'],
+    M2: ['用技巧達成目的', '你欣賞聰明繞路的解法，覺得把事情「辦成」本身就是一種本事', '你寧可走直路，用巧勁擺佈別人會讓你不自在'],
+    M3: ['把關鍵的人拉到身邊', '你很清楚「誰站在你這邊」會改變結果，會花心思經營重要的關係', '你不太刻意拉攏誰，比較相信事情本身會說話'],
+    M4: ['為了日後，先不撕破臉', '你傾向把關係留著，今天忍住衝突，是為了明天還有路可走', '你不太為了日後的用處而忍住衝突，該說的會當面說'],
+    M5: ['在心裡存一份保險', '你會默默記住別人的弱點與把柄，像是替自己留一份保險', '你不喜歡把別人的事情當成籌碼收著'],
+    M6: ['等對的時機再回擊', '被傷害時，你不急著反應，而是記著、等著，挑對的時機', '受了委屈，你不太會把帳記到以後再算'],
+    M7: ['有些事不必讓別人知道', '你認為資訊要看對象給，不是每個人都需要知道全部', '你傾向坦白，覺得隱瞞比說出來更累'],
+    M8: ['讓計畫對自己有利', '你做計畫時會先確認自己站在有利的位置', '你願意讓利，不一定要確保自己是得益的一方'],
+    M9: ['看透人性的可塑', '你對人性看得很透，覺得多數人都有可以被推動的地方', '你相信多數人有自己的主見，不那麼容易被擺佈'],
+    N1: ['走在前面', '你常被推到前面，自己也習慣站在帶頭的位置', '你不太把自己放在領頭的位置，更自在於並肩或幕後'],
+    N2: ['站在目光中央', '成為焦點時你並不退縮，甚至樂在其中', '被所有人看著，會讓你想躲開'],
+    N3: ['你在人群中的分量', '你感覺得到自己的存在感，少了你，氣氛就不一樣', '你不認為團體的熱鬧需要靠你撐起來'],
+    N4: ['知道自己特別', '你對自己的獨特有清楚的感覺，別人的回饋也一再證實它', '你不太把自己看成特別的那一個'],
+    N5: ['靠近有分量的人', '靠近有分量的人會讓你興奮，也讓你覺得自己站在對的位置', '頭銜和名氣不太吸引你，你更在意相處起來舒不舒服'],
+    N6: ['收下讚美', '被稱讚時你能大方收下，覺得那是你應得的', '被稱讚時你會不好意思，想把焦點推開'],
+    N7: ['被當成耀眼的人', '你曾被看作像名人一樣耀眼，這也成了你認識自己的一部分', '你的光芒比較安靜，不常被拿來和耀眼的人相比'],
+    N8: ['不只是普通人', '你不覺得自己只是普通人，心裡有一個「我不一樣」的位置', '你很自在地把自己當成普通人'],
+    N9: ['堅持應得的尊重', '你很在意被怎麼對待，該有的尊重你會堅持要到', '你對別人怎麼對待你比較寬鬆，不會為了面子硬爭'],
+    P1: ['對權力的反抗', '面對比你有權力的人，你不太吞得下去，會想討回來', '面對權威時，你不太會想以牙還牙'],
+    P2: ['靠近危險', '危險的情境對你有吸引力，至少不會讓你退開', '你會主動避開危險，安全感對你很重要'],
+    P3: ['又快又狠的回擊', '被冒犯時，你的反應直接而有力，不喜歡拖', '你不覺得回擊需要又快又狠，甚至不太想回擊'],
+    P4: ['收不住的時候', '在別人眼中，你有時衝得很快、收不太住', '在別人眼中，你是穩定、收得住的人'],
+    P5: ['鋒利的言語', '你知道自己有鋒利的一面，必要時話可以說得很重', '你不太對人刻薄，即使生氣也會留情'],
+    P6: ['讓越線的人付出代價', '你不讓別人輕易越線，越線的人會知道代價', '別人惹到你，你多半選擇放下，不會追著讓對方後悔'],
+    P7: ['和規則的距離', '你和規則之間的距離比多數人近，不太在意線畫在哪裡', '你一直待在規則之內，這是你的穩定'],
+    P8: ['對新鮮與刺激的渴望', '在親密關係上，你對新鮮與刺激的需求比多數人高', '在親密關係上，你更需要熟悉與信任'],
+    P9: ['說話的彈性', '為了得到想要的，你的話可以很有彈性', '你不願意為了目的說言不由衷的話']
+  };
+  const EPI = {
+    N: { high: '光照過來的時候，你不會躲。', mid: '你知道什麼時候走進光裡，什麼時候退回來。', low: '你常常把光讓給別人。' },
+    M: { high: '你總是先看清棋盤，才落下一步。', mid: '你懂得棋局，但不把每個人都當成棋子。', low: '你寧願攤開手中的牌。' },
+    P: { high: '你心裡有一團不肯被馴服的火。', mid: '你有鋒利的一面，但大多時候收在鞘裡。', low: '你習慣待在邊界之內，安靜地守住分寸。' }
+  };
+  const BAND_DESC = {
+    N: { high: '你對自己有一種清楚而明亮的感覺。你願意被看見，也相信自己值得被看見；在人群裡，你通常不是安靜的那一個。這份自信讓你敢站出來、敢爭取。只是當掌聲變少的時候，你可能會比別人更快感到不安——那份需要被確認的心情，值得溫柔地看一看。',
+         mid: '你和「被看見」之間保持著平衡：需要的時候可以站上台前，不需要的時候也能自在地退到旁邊。你看重自己，但不需要每一刻都被證明。這種彈性，讓你在不同的場合都站得穩。',
+         low: '你傾向把光讓給別人。被注目、被稱讚，常讓你想往後退一步。你的謙遜讓人放心，也讓你更容易看見身邊的人；只是有時候，你可能低估了自己，把本來屬於你的位置也一起讓了出去。' },
+    M: { high: '你習慣先看清楚局勢，再決定怎麼走。你懂得留一手、等時機，也明白人與人之間有看不見的交換。這份清醒讓你很少被騙、很少吃虧；但當每段關係都被放上棋盤，你可能也很難完全放心地讓人靠近。',
+         mid: '你懂得策略，但不會什麼都算。必要時你會保護自己、看時機說話，平時則願意相信人。你在精明與坦率之間，找到了一個還算舒服的位置。',
+         low: '你比較相信直來直往。比起布局，你更願意把話說清楚、把底牌攤開。這讓你的關係單純而真誠；只是在複雜的環境裡，你偶爾可能會發現，自己是最後一個知道規則的人。' },
+    P: { high: '你的內在有一股不安分的能量：不喜歡被管、不輕易吞下委屈，遇到刺激時反應又快又直接。這股能量讓你敢冒險、敢對抗；但它也可能在你還沒想清楚之前，就先替你做了決定。',
+         mid: '你有自己的鋒利，但大多時候收得住。被冒犯時你會有反應，卻不一定要對方付出代價；面對刺激，你會被吸引，也會停下來想一想。',
+         low: '你是重視安全與分寸的人。比起報復或冒險，你更傾向冷靜、退一步，讓事情平息。這份穩定讓身邊的人安心；不過也值得問問自己：有沒有哪些時候，你把應該表達的憤怒也一併收了起來？' }
+  };
+  const FORM_DESC = [
+    '晶簇是從同一塊岩石長出的許多稜角。每一根晶柱朝不同方向生長，長短不一——就像你內在不同的面向，有的鋒利地伸出去，有的還藏在石頭裡。',
+    '繩結是一條線和自己反覆交纏的樣子。它不是混亂，而是一種只屬於你的纏繞方式：有些地方繞得特別緊，有些地方卻很鬆。',
+    '珊瑚從一根主幹分出許多枝條，每一枝都朝光的方向伸展。它像是你心裡往外延伸的觸角——有的伸得很遠，有的還很短、很試探。',
+    '疊石是一塊一塊往上堆起的平衡。每塊石頭大小不同，卻一起撐起整座。它反映的是你如何在不同的傾向之間，維持一種屬於自己的穩定。',
+    '螺貝是一圈一圈向上收緊的螺旋，外殼上長出保護自己的棘刺。它像是你的成長方式：一邊往內收，一邊對外豎起防備。',
+    '星環是許多傾斜的軌道，繞著同一個核心運行。每一圈的角度都不同——就像你內在的各種力量，用各自的方式繞著同一個「我」轉動。',
+    '扭塔一層一層往上疊，同時慢慢轉向。它反映的是你在堆疊自己的過程中，如何一點一點改變方向，卻仍然站得住。',
+    '陶瓶的輪廓有寬有窄，是被一雙手慢慢拉出來的形狀。寬的地方是你飽滿、外放的部分，窄的地方是你收斂、安靜的部分。'];
+  const PORTRAIT = {
+    N: { high: '渴望被看見', mid: '能進能退地面對目光', low: '低調而謙遜' },
+    M: { high: '精於觀察與布局', mid: '懂策略卻不算計', low: '坦率直接' },
+    P: { high: '不安於規範、敢衝敢擋', mid: '有鋒芒卻收得住', low: '穩定而自制' }
+  };
+  const GIFT = {
+    N: { high: '敢於站出來、為自己爭取的勇氣', mid: '在台前與幕後之間自在切換的彈性', low: '願意把舞台讓給別人的寬厚' },
+    M: { high: '看清局勢、不輕易被騙的清醒', mid: '既能保護自己、又願意相信人的分寸', low: '讓人信得過的真誠' },
+    P: { high: '面對困難不退縮的膽量', mid: '有脾氣卻懂得收斂的成熟', low: '讓身邊的人安心的穩定' }
+  };
+  const EDGE = {
+    N: { high: '在掌聲之外，也能確信自己的價值', mid: '偶爾也允許自己被好好地看見', low: '把屬於你的位置，留給自己' },
+    M: { high: '在某些關係裡放下計算，讓人真正靠近', mid: '分辨哪些時候需要防備、哪些時候可以放心', low: '在複雜的環境裡，替自己多想一步' },
+    P: { high: '在衝動做決定之前，多停一拍', mid: '辨認自己的火氣從哪裡來', low: '允許自己表達不滿，而不是全部吞下' }
+  };
+  function itemSays(id, v) { const t = ITEM_TXT[id]; return v === 3 ? '你在這件事上保持中立，不偏向任何一邊' : v > 3 ? t[1] : t[2]; }
+  function strongWord(v) { return v >= 5 || v <= 1 ? '而且非常確定' : ''; }
+  // 每題一種畫作母題：0 同心環、1 格子、2 放射、3 波、4 山層、5 星群、6 螺旋、7 碎片
+  const MOTIF = { M1: 0, M2: 6, M3: 5, M4: 3, M5: 1, M6: 4, M7: 7, M8: 2, M9: 5,
+                  N1: 2, N2: 0, N3: 5, N4: 6, N5: 4, N6: 3, N7: 2, N8: 1, N9: 7,
+                  P1: 7, P2: 4, P3: 2, P4: 3, P5: 7, P6: 0, P7: 1, P8: 5, P9: 6 };
+  const ART_LINE = {
+    clear: '畫裡那一點明亮的光，就是這份確定。',
+    odd: '畫裡的圖形大多依著同一種規律排列，只有一個不一樣——那就是這一面。',
+    pair: '畫被一道縫分成左右兩半，兩邊各是其中一個聲音。',
+    one: '畫的左右兩半互為鏡像，就像你的答案彼此呼應。',
+    now: '畫裡的三個光球分別是策略（金）、被看見的渴望（粉）與衝動（青）；越大越亮的，是此刻在你身上最強的力量。' };
+  function addArt(out, ctx) {
+    const { res, best, z } = ctx, zs = (z || []).map(v => Math.round(v * 100)).join();
+    const seedOf = s => { let h = 17; for (let i = 0; i < s.length; i++) h = (h * 131 + s.charCodeAt(i)) >>> 0; return (h % 99991) + 1; };
+    const clear = {};
+    out.forEach(ex => { if (ex._it && ex.title === '最清晰的一面') clear[ex.room] = MOTIF[ex._it.item]; });
+    out.forEach(ex => {
+      const it = ex._it;
+      if (it && ex.title === '最清晰的一面') ex.art = { role: 'clear', motif: MOTIF[it.item], v: it.keyed, seed: seedOf(it.item + it.keyed + zs) };
+      else if (it && ex.title === '意外的一面') {
+        let m = MOTIF[it.item]; if (m === clear[ex.room]) m = (m + 3) % 8;
+        ex.art = { role: 'odd', motif: m, v: it.keyed, exp: it.expected, seed: seedOf(it.item + it.keyed + 'odd' + zs) };
+      } else if (ex.title === '兩種聲音' && best) {
+        ex.art = { role: 'pair', d: best.d, a: { motif: MOTIF[best.hi.item], v: best.hi.keyed }, b: { motif: (MOTIF[best.lo.item] === MOTIF[best.hi.item] ? (MOTIF[best.lo.item] + 4) % 8 : MOTIF[best.lo.item]), v: best.lo.keyed }, seed: seedOf(best.hi.item + best.lo.item + zs) };
+      } else if (ex.title === '一致的聲音') {
+        const top = ['N', 'M', 'P'].sort((a, b) => res[b].pct - res[a].pct)[0];
+        ex.art = { role: 'one', motif: (Math.round(res[top].pct / 13) + (z ? Math.abs(Math.round(z[0] * 3)) : 0)) % 8, v: 1 + 4 * res[top].pct / 100, seed: seedOf('one' + zs) };
+      } else if (ex.id === 'D-003') {
+        ex.art = { role: 'now', pct: { M: res.M.pct, N: res.N.pct, P: res.P.pct }, seed: seedOf('now' + zs) };
+      }
+      if (ex.art && ex.desc) ex.desc.splice(ex.desc.length > 1 ? 1 : ex.desc.length, 0, ART_LINE[ex.art.role]);
+    });
+  }
+  function addDesc(out, ctx) {
+    const { res, formOf, grp, best, DIM_NAME } = ctx;
+    const B = d => band(res[d].pct);
+    out.forEach(ex => {
+      const d = DIM_OF_ROOM[ex.room], n = ex.id.slice(-1);
+      if (ex.room !== 'D' && n === '1') {
+        const g = grp(d), vals = g.ids.map((k, j) => (g.act[j] > 0 ? g.act[j] : g.ev[j]));
+        const mean = vals.reduce((a, b) => a + b, 0) / 9, rel = vals.map(v => v - mean);
+        const hi = rel.indexOf(Math.max(...rel)), lo = rel.indexOf(Math.min(...rel));
+        const f = formOf[ex.room];
+        ex.quote = EPI[d][B(d)];
+        ex.desc = (f ? [FORM_DESC[f.fam]] : []).concat([BAND_DESC[d][B(d)],
+          Math.max(...rel) - Math.min(...rel) < 0.8
+            ? '這件作品的每一個部分長得差不多大：在這個主題上，你的態度相當一致，沒有哪一面特別突出，也沒有哪一面特別壓抑。'
+            : '作品裡伸得最遠的，是你「' + ITEM_TXT[g.ids[hi]][0] + '」的那一面——' + ITEM_TXT[g.ids[hi]][1] + '。最收斂的，則是「' + ITEM_TXT[g.ids[lo]][0] + '」——' + ITEM_TXT[g.ids[lo]][2] + '。']);
+        if (f) ex.title = ['晶簇', '繩結', '珊瑚', '疊石', '螺貝', '星環', '扭塔', '陶瓶'][f.fam] + '・' + ex.title;
+      } else if (ex._it && ex.title === '最鮮明的答案') {
+        const it = ex._it, t = ITEM_TXT[it.item];
+        ex.title = '最清晰的一面';
+        ex.quote = '這是你最確定、最沒有猶豫的地方。';
+        const CLEAR_END = {
+          N: ['在「被看見」這件事上，你沒有含糊。知道自己想被怎麼看待是一種力量；也不妨留意，這份確定有多少來自你自己，有多少來自別人的眼光。',
+              '你很清楚自己不想站到哪裡去。這份篤定讓你不容易被推上不屬於你的位置；偶爾也可以問問自己：那個退後的動作，是選擇，還是習慣？'],
+          M: ['在人與人的往來裡，你對這件事早有定見。這份清楚多半是從經驗裡磨出來的——你看過、算過，所以不再猶豫。',
+              '面對算計與布局，你的立場很明確。這份不肯妥協的直率，是你在複雜關係裡守住自己的方式。'],
+          P: ['在衝突與邊界這件事上，你不拖泥帶水。這種毫不猶豫的直接，讓人一眼就知道你的底線在哪裡。',
+              '面對衝動與報復，你的答案毫不動搖。這份篤定的克制，像一道你親手築起、也親手守著的牆。'] };
+        ex.desc = ['在「' + DIM_NAME[d] + '」這個主題裡，你回答得最清楚的一題，談的是「' + t[0] + '」。' + (it.keyed > 3 ? '你的答案站在認同的那一端' : it.keyed < 3 ? '你的答案站在不認同的那一端' : '你的答案停在中間') + (strongWord(it.keyed) ? '，' + strongWord(it.keyed) : '') + '：' + itemSays(it.item, it.keyed) + '。',
+          it.keyed === 3 ? '在這個主題的每一題，你都停在中間。不急著表態，本身也是一種很清楚的態度。' : CLEAR_END[d][it.keyed > 3 ? 0 : 1]];
+      } else if (ex._it && ex.title === '出乎意料的答案') {
+        const it = ex._it, t = ITEM_TXT[it.item], up = it.resid > 0;
+        ex.title = '意外的一面';
+        ex.quote = '每個人心裡，都有一個和自己不太一樣的角落。';
+        ex.desc = ['在「' + t[0] + '」這件事上，你的答案和你在這間展廳的其他答案方向不同。' + (up ? '和你其他的答案相比，你在這裡的傾向反而更明顯：' + t[1] : '和你其他的答案相比，你在這裡反而收斂許多：' + t[2]) + '。',
+          { N: ['在這件事上，你心裡想被看見的那一面，比平常更清楚地浮了上來。它也許只在特定的人、特定的場合才會出現。',
+                '在這件事上，你反而往後退了一步。這可能是你和「被看見」之間，比較柔軟、比較不確定的地方。'],
+            M: ['在這件事上，你比平常多留了一手。這可能是某次吃過虧之後，學會保護自己的方式。',
+                '在這件事上，你比平常更願意放下計算。這或許是你真正願意相信人的地方。'],
+            P: ['在這件事上，你心裡有一股比平常更不肯退讓的勁。它可能只在被逼到某個點時才會冒出來。',
+                '在這件事上，你比平常更克制。這個例外，也許牽著某個你很在乎、不想失去的東西。'] }[d][up ? 0 : 1]];
+      } else if (ex.id === 'D-001') {
+        const dims = ['N', 'M', 'P'], s = dims.slice().sort((a, b) => res[b].pct - res[a].pct), f = formOf.D;
+        const flat = res[s[0]].pctLo <= res[s[2]].pctHi;
+        ex.quote = '三種力量，塑成同一個你。';
+        ex.desc = (f ? [FORM_DESC[f.fam]] : []).concat(['這件作品把三間展廳的力量放在一起：金色是策略與布局，粉色是被看見的渴望，青色是衝動與邊界。',
+          (flat ? '在你身上，這三種力量差不多強，沒有哪一種特別壓過其他。' : '在你身上，最鮮明的是「' + DIM_NAME[s[0]] + '」，最安靜的是「' + DIM_NAME[s[2]] + '」。') +
+          '綜合起來，你可能是一個' + PORTRAIT.N[B('N')] + '、' + PORTRAIT.M[B('M')] + '，同時' + PORTRAIT.P[B('P')] + '的人。']);
+        if (f) ex.title = ['晶簇', '繩結', '珊瑚', '疊石', '螺貝', '星環', '扭塔', '陶瓶'][f.fam] + '・你的整體形狀';
+      } else if (ex.title === '兩種聲音' && best) {
+        ex.quote = '兩個聲音，都是你。';
+        ex.desc = ['在「' + DIM_NAME[best.d] + '」這個主題裡，你心裡似乎有兩個方向不同的聲音。一個聲音說：' + ITEM_TXT[best.hi.item][1] + '；另一個聲音卻說：' + ITEM_TXT[best.lo.item][2] + '。',
+          '這種拉扯常常出現在我們還在摸索的地方。也許你在不同的人面前是不同的樣子，也許你正在兩種生活方式之間選擇。兩個聲音都是真的，都值得聽見。'];
+      } else if (ex.title === '一致的聲音') {
+        ex.quote = '你說話的方向，始終一致。'; ex.ask = '有沒有哪一種人或情境，會讓你給出完全不同的答案？';
+        ex.desc = ['你的答案很少互相拉扯。這可能表示你對自己的這些面向想得很清楚，也很一致地認識自己。',
+          '一致是一種穩定的力量：別人容易讀懂你，你也比較少和自己打架。不過，偶爾也可以留意那些你不曾問過自己的問題——一致的背後，有時藏著還沒被探索的角落。'];
+      } else if (ex.id === 'D-003') {
+        const dims = ['N', 'M', 'P'], s = dims.slice().sort((a, b) => res[b].pct - res[a].pct);
+        ex.title = '此刻的你';
+        ex.quote = '這是此刻的你，不是永遠的你。';
+        ex.desc = ['走完這座博物館，你身上最值得珍惜的，可能是' + GIFT[s[0]][B(s[0])] + '，以及' + GIFT[s[2]][B(s[2])] + '。',
+          '而你可以慢慢練習的，或許是' + EDGE[s[0]][B(s[0])] + '。',
+          '人會改變。下一次走進這裡時，展品也許會長成不同的樣子。'];
+      }
+    });
+  }
+
+  function generate(bank, sess, log, text, nn) {
+    const labels = text.scale_labels_zh, zh = k => text.items[k].zh;
+    const res = sess.result(), out = [];
+    const label = r => labels[r - 1];
+    const stats = {};
+    const keyedOf = {}; log.forEach(l => { if (l.keyed != null) keyedOf[l.item] = l.keyed; });
+    const nAns = Object.keys(keyedOf).length, nUn = 27 - nAns;
+    const r1 = v => (Math.round(v * 10) / 10).toFixed(1);
+    // 神經網路（遮罩自編碼器）的資料：每個維度 9 題各自的實際作答（0＝沒答）與模型預測的期望值
+    const grp = d => { const ids = bank.dimItems[d]; return { d: d, ids: ids, act: ids.map(k => keyedOf[k] || 0), ev: ids.map(k => nn.evOf[k]) }; };
+    const nnLines = (ids) => {
+      const L = [['ai', '外形由神經網路產生：它用 17,715 位真實受測者的作答訓練過，依你答過的 ' + nAns + ' 題算出一組 6 維座標（' + nn.z.map(r1).join('、') + '），展品的形狀由這組座標決定。相同作答會得到相同展品，作答型態不同，造型種類就不同']];
+      const un = ids.filter(k => !keyedOf[k]);
+      if (nUn > 0) L.push(['ai', '半透明的部分是模型對你「沒答的題」的推測' + (un.length ? '：' + un.slice(0, 3).map(k => '題號 ' + k + ' 約 ' + r1(nn.evOf[k])).join('；') + (un.length > 3 ? ' 等' : '') + '（1–5 分，計分方向）' : '（這個維度你都答了，沒有半透明的部分）') + '。推測不是你的答案']);
+      L.push(['obs', '模型在沒參與訓練的測試資料上，預測「沒答的題」的平均誤差是 0.81 分（IRT 方法 0.85、題目平均 1.04）。誤差仍然不小，推測只供參考']);
+      return L;
+    };
+    const NNK = { N: 'nn_mirror', M: 'nn_strings', P: 'nn_ripple' };
+    // 8 種結構不同的造型；同一型態在不同展廳對應不同造型。四件依序挑，若造型已被用過，就改用次接近的型態。
+    const FAMS = ['晶簇', '繩結', '珊瑚', '疊石', '螺貝', '星環', '扭塔', '陶瓶'];
+    const FAM_DESC = [
+      '每一根晶柱是一題：晶柱越長，代表你在這題答得越高',
+      '結上的每一顆珠子是一題：珠子越大，代表答得越高；結怎麼纏繞由你的座標決定',
+      '每一根枝條是一題：枝條越長越粗，代表答得越高；分叉張開的角度由你的座標決定',
+      '每一塊石頭是一題，由下往上疊：石頭越大，代表答得越高；堆疊的歪斜由你的座標決定',
+      '螺旋上的每一根棘刺是一題：棘刺越長，代表答得越高；螺旋圈數由你的座標決定',
+      '每一圈環是一題：環越粗，代表答得越高；每圈的傾角由你的座標決定',
+      '每一層是一題，由下往上：越寬代表答得越高；整座塔扭轉的方向與幅度由你的座標決定',
+      '瓶身輪廓就是你的答案：由下往上每一圈是一題，越寬代表答得越高；瓶身的稜角數由你的座標決定'];
+    const PERM = { A: [0, 3, 5, 7, 1, 6, 2, 4], B: [6, 1, 4, 2, 7, 0, 3, 5], C: [2, 7, 0, 4, 3, 5, 6, 1], D: [4, 5, 6, 1, 0, 2, 7, 3] };
+    const usedFam = {}, formOf = {};
+    if (nn && nn.types) [['A', 'N'], ['B', 'M'], ['C', 'P'], ['D', 'Z']].forEach(([room, key]) => {
+      const T = nn.types[key], first = T.rank[0];
+      let t = T.rank.find(k => !usedFam[PERM[room][k]]); if (t == null) t = first;
+      usedFam[PERM[room][t]] = 1;
+      formOf[room] = { fam: PERM[room][t], type: t, nearest: first, share: T.share[t], shareNearest: T.share[first], key: key };
+    });
+    const formLines = (room, d) => {
+      const f = formOf[room]; if (!f) return [];
+      const pct = s => Math.round(s * 100) + '%';
+      const what = f.key === 'Z' ? ' 6 維座標' : '「' + DIM_NAME[d] + '」9 題的作答型態（看哪幾題相對你自己的其他答案偏高或偏低，不看整體高低）';
+      const L = [['ai', '造型是「' + FAMS[f.fam] + '」：網路把 14,172 位受測者的' + what + '分成 8 型，你最接近第 ' + (f.nearest + 1) + ' 型（約 ' + pct(f.shareNearest) + ' 的人屬於這型）。8 型在每間展廳各對應一種造型']];
+      if (f.type !== f.nearest) L.push(['ai', '第 ' + (f.nearest + 1) + ' 型的造型已經出現在你的另一間展廳，這裡改用次接近的第 ' + (f.type + 1) + ' 型（約 ' + pct(f.share) + '）']);
+      L.push(['obs', FAM_DESC[f.fam] + '。實心的部分是你真的答過的題，半透明的是模型對沒答題的推測']);
+      return L;
+    };
+    const ROOM_OF = { N: 'A', M: 'B', P: 'C' };
+    ['N', 'M', 'P'].forEach(d => (stats[d] = itemStats(bank, sess, d, log)));
+
+    // ---- A / B / C ----
+    ROOM_ORDER.forEach(room => {
+      const d = DIM_OF_ROOM[room], r = res[d], st = stats[d], list = [];
+      const lo = Math.round(r.pctLo), hi = Math.round(r.pctHi), mid = Math.round(r.pct);
+      // 1. 分數展品
+      list.push({
+        title: SCORE_TITLE[d], quote: BAND_QUOTE[d][band(mid)],
+        ev: [['score', DIM_NAME[d] + '在公開樣本中約第 ' + mid + ' 百分位（合理範圍 ' + lo + '–' + hi + '）'],
+             ['obs', '這項共答了 ' + r.n + ' 題，估計的標準誤 ' + r.se.toFixed(2)],
+             ].concat(nn ? nnLines(bank.dimItems[d]).concat(formOf[room] ? formLines(room, d) : []) : [
+               ['score', r.n < 3 ? '展品形狀：這項答題太少，20 個單位全部維持暗灰，不列入判讀'
+               : '展品形狀：' + { N: '鏡子外圈 20 根光芒', M: '20 條絲線', P: '20 圈漣漪' }[d] + '，實心亮起前 ' + Math.floor(lo / 5) + ' 個（合理範圍的下限以內），半亮到第 ' + Math.ceil(hi / 5) + ' 個（合理範圍的上限），白色小球標出估計的百分位']]),
+        ask: ASK.score[d],
+        data: nn ? (formOf[room] ? { kind: 'nn_form', fam: formOf[room].fam, room: room, z: nn.z, groups: [grp(d)] } : { kind: NNK[d], dim: d, pct: mid, lo: lo, hi: hi, n: r.n, z: nn.z, g: grp(d) }) : { kind: { N: 'mirror', M: 'strings', P: 'ripple' }[d], dim: d, pct: mid, lo: lo, hi: hi, n: r.n }
+      });
+      // 2. 最鮮明的答案：離中立（3）最遠，同分取鑑別力高的題
+      const strong = st.slice().sort((x, y) => Math.abs(y.keyed - 3) - Math.abs(x.keyed - 3) || y.a - x.a)[0];
+      if (strong) {
+        list.push({
+          title: '最鮮明的答案', _it: strong,
+          quote: '「' + zh(strong.item) + '」你選了「' + label(strong.raw) + '」。',
+          ev: [['obs', '題號 ' + strong.item + '：' + label(strong.raw) + '（1–5 分中的 ' + strong.raw + '）'],
+               ['obs', '這是你在「' + DIM_NAME[d] + '」答過的 ' + st.length + ' 題裡，離「中立」最遠的一題']],
+          ask: ASK.strong
+        });
+      }
+      // 3. 出乎意料的答案：在其他題的答案之下最少見的一題
+      const sur = st.filter(x => !strong || x.item !== strong.item).sort((x, y) => y.surprise - x.surprise)[0];
+      if (sur) {
+        const expRaw = rawOf(bank, sur.item, Math.max(1, Math.min(5, Math.round(sur.expected))));
+        list.push({
+          title: '出乎意料的答案', _it: sur,
+          quote: '「' + zh(sur.item) + '」你選了「' + label(sur.raw) + '」，和你其他答案推算的方向不太一樣。',
+          ev: [['obs', '題號 ' + sur.item + '：你選了 ' + sur.raw + '，以你「' + DIM_NAME[d] + '」其他題的答案推算，較可能選 ' + expRaw],
+               ['obs', '推算只用到這個維度已答的 ' + st.length + ' 題，題數少時差距可能只是雜訊']],
+          ask: ASK.surprise
+        });
+      }
+      list.forEach((ex, i) => out.push(Object.assign(ex, { id: room + '-00' + (i + 1), room, wall: WALLS[i], kind: KIND[room], seed: hash(room + i + ex.title) })));
+    });
+
+    // ---- D 真實之室 ----
+    const dl = [];
+    const dims = ['N', 'M', 'P'];
+    const sorted = dims.slice().sort((a, b) => res[b].pct - res[a].pct), top = sorted[0], bot = sorted[2];
+    const overlap = res[top].pctLo <= res[bot].pctHi;
+    dl.push({
+      title: nn ? '你的潛在形狀' : '三條動線的形狀',
+      quote: overlap ? '三項之間的差距，小到無法和測量誤差分開。' : '在這三項裡，你的最高點是「' + DIM_NAME[top] + '」，最低點是「' + DIM_NAME[bot] + '」。',
+      ev: dims.map(d => ['score', DIM_NAME[d] + '：第 ' + Math.round(res[d].pct) + ' 百分位（' + Math.round(res[d].pctLo) + '–' + Math.round(res[d].pctHi) + '）'])
+        .concat(nn ? nnLines(bank.dimItems.M.concat(bank.dimItems.N, bank.dimItems.P)).concat(formOf.D ? formLines('D').concat([['obs', '這件包含全部 27 題，顏色分三組：馬基維利（金）、自戀（粉）、精神病態（青）']]) : []) : [['score', '展品形狀：三根柱子的高度＝百分位，柱頂外的半透明段＝合理範圍，中間的白環是第 50 百分位；答題少於 3 題的維度只顯示暗灰細柱']]),
+      ask: ASK.shape,
+      data: nn ? { kind: formOf.D ? 'nn_form' : 'nn_bloom', fam: formOf.D && formOf.D.fam, room: 'D', z: nn.z, groups: ['M', 'N', 'P'].map(grp), dims: dims.map(d => ({ d: d, pct: Math.round(res[d].pct), lo: Math.round(res[d].pctLo), hi: Math.round(res[d].pctHi), n: res[d].n })) } : { kind: 'shape', dims: dims.map(d => ({ d: d, pct: Math.round(res[d].pct), lo: Math.round(res[d].pctLo), hi: Math.round(res[d].pctHi), n: res[d].n })) }
+    });
+    // 同一維度內，一題高於預期、一題低於預期，差距最大的一組
+    let best = null, pairs = 0;
+    dims.forEach(d => {
+      const st = stats[d];
+      for (let i = 0; i < st.length; i++) for (let j = i + 1; j < st.length; j++) {
+        pairs++;
+        const hi = st[i].resid >= st[j].resid ? st[i] : st[j], lo = hi === st[i] ? st[j] : st[i];
+        const gap = hi.resid - lo.resid;
+        if (hi.resid > 0 && lo.resid < 0 && (!best || gap > best.gap)) best = { gap, hi, lo, d };
+      }
+    });
+    if (best && best.gap >= PAIR_GAP) {
+      const ex = it => rawOf(bank, it.item, Math.max(1, Math.min(5, Math.round(it.expected))));
+      dl.push({
+        title: '兩種聲音',
+        quote: '「' + zh(best.hi.item) + '」你選了「' + label(best.hi.raw) + '」；「' + zh(best.lo.item) + '」你選了「' + label(best.lo.raw) + '」。',
+        ev: [['obs', '題號 ' + best.hi.item + ' 與 ' + best.lo.item + ' 同屬「' + DIM_NAME[best.d] + '」，通常答案的方向會一致'],
+             ['obs', '以你其他題的答案推算，較可能選 ' + ex(best.hi) + ' 和 ' + ex(best.lo) + '（實際選了 ' + best.hi.raw + ' 和 ' + best.lo.raw + '）'],
+             ['obs', '這可能是你對題意的理解不同，也可能只是量表的雜訊']],
+        ask: ASK.pair
+      });
+    } else {
+      dl.push({
+        title: '一致的聲音',
+        quote: '在你答過的題目裡，沒有出現明顯方向相反的組合。',
+        ev: [['obs', '共檢查同維度題目的 ' + pairs + ' 組，沒有一組的偏離差距達 ' + PAIR_GAP + ' 個選項以上']],
+        ask: ASK.pair
+      });
+    }
+    const skipped = log.filter(l => l.keyed == null).length, answered = log.length - skipped;
+    dl.push({
+      title: '這份結果的邊界',
+      quote: '這次共答了 ' + answered + ' 題' + (skipped ? '，跳過 ' + skipped + ' 題' : '') + '。',
+      ev: dims.map(d => ['obs', DIM_NAME[d] + '：答 ' + res[d].n + ' 題，標準誤 ' + res[d].se.toFixed(2)])
+        .concat([['obs', '百分位比較的對象是公開的英文版網路自願受測者，不是一般人口']]),
+      ask: ASK.edge
+    });
+    if (nn) addDesc(out.concat(dl.map((ex, i) => Object.assign(ex, { id: 'D-00' + (i + 1), room: 'D' }))), { res, formOf, grp, best, DIM_NAME }); if (nn) addArt(out.concat(dl), { res, best, z: nn.z });
+    dl.forEach((ex, i) => out.push(Object.assign(ex, { id: 'D-00' + (i + 1), room: 'D', wall: WALLS[i], kind: KIND.D, seed: hash('D' + i + ex.title) })));
+    return out;
+  }
+
+  const api = { generate };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.SD3Exhibits = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+// 3D 展廳。改寫自先前的展廳原型：展品由呼叫端傳入，而不是寫死。
+// createMuseum(EXHIBITS, { onBack }) -> { resume, pause, destroy, go }
+function createMuseum(EXHIBITS, hooks) {
+  'use strict';
+  hooks = hooks || {};
+  var root = document.getElementById('museum');
+  root.innerHTML =
+    '<div id="m-stage"><canvas id="m-gl" aria-label="3D 展廳，可拖曳環顧，點擊畫作靠近"></canvas></div>' +
+    '<div id="m-fallback"><p>這個瀏覽器無法顯示 3D 場景，下面列出同樣的展品。</p><ul id="m-fallback-list"></ul></div>' +
+    '<div class="hud"><div class="mbrand"><h1>DARK MUSEUM</h1><span class="sample">你的展廳</span><button type="button" class="back" id="m-back">← 回到結果</button></div>' +
+    '<div class="where" id="m-where" aria-live="polite"></div><nav id="m-nav" aria-label="展廳"></nav></div>' +
+    '<div class="mhint" id="m-hint">↑ ↓ ← → 或 WASD 移動　·　拖曳或 Q E 轉向　·　點地面前進　·　點畫作靠近　·　F 坐下 / 站起　·　1–5 切換展廳　·　V 切換視角</div>' +
+    '<button type="button" class="sitbtn" id="m-sit" hidden></button>' +
+    '<div id="m-welcome" class="welcome" role="dialog" aria-label="展廳介紹" hidden></div>' +
+    '<aside id="m-panel" hidden aria-label="展品說明"></aside>';
+
+  var ROOMS = {
+    lobby: { intro: '這是你的展廳。三間展室對應三個維度，真實之室把結果放在一起看。走進門就能看展，點畫作會打開說明；用方向鍵或 WASD 移動，點地面也能走過去。', label: '大廳', sub: '入口', d: [0, 0], hex: 0xe9e6df, css: '#ebe8e1', short: '大廳' },
+    A: { intro: '這間展廳對應「自戀」，共 3 件展品：一座依你的作答長出來的雕塑、你最清晰的一面，以及意外的一面。點展品，看它說了你什麼。', label: '鏡像之室', sub: '自戀', d: [0, -1], hex: 0xd0a96a, css: '#d0a96a', short: 'A 鏡像' },
+    B: { intro: '這間展廳對應「馬基維利主義」，共 3 件展品：一座依你的作答長出來的雕塑、你最清晰的一面，以及意外的一面。點展品，看它說了你什麼。', label: '操盤者之室', sub: '馬基維利主義', d: [1, 0], hex: 0x58b3a8, css: '#58b3a8', short: 'B 操盤者' },
+    C: { intro: '這間展廳對應「精神病態相關傾向」，共 3 件展品：一座依你的作答長出來的雕塑、你最清晰的一面，以及意外的一面。點展品，看它說了你什麼。', label: '無聲之室', sub: '精神病態相關傾向', d: [0, 1], hex: 0x8fa9de, css: '#8fa9de', short: 'C 無聲' },
+    D: { intro: '這間展廳把三種力量放在一起：你的整體形狀、心裡互相拉扯或一致的聲音，以及此刻的你。', label: '真實之室', sub: '綜合與矛盾', d: [-1, 0], hex: 0xd9738f, css: '#d9738f', short: 'D 真實' }
+  };
+  var ORDER = ['lobby', 'A', 'B', 'C', 'D'];
+  var TAGNAME = { score: '量表分數', obs: '回答觀察', ai: 'AI 推測' };
+
+  var $ = function (id) { return document.getElementById('m-' + id); };
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var dead = false, running = true, looping = false, built = false;
+  function roomCenter(k) { var d = ROOMS[k].d; return { x: d[0] * 12, z: d[1] * 12 }; }
+  function cellOf(x, z) {
+    if (Math.abs(x) < 6 && Math.abs(z) < 6) return 'lobby';
+    if (Math.abs(x) > Math.abs(z)) return x > 0 ? 'B' : 'D';
+    return z > 0 ? 'C' : 'A';
+  }
+  function angDiff(a, b) { return ((a - b + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; }
+  function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function walkEase(p) { var a = 0.1, b = 0.16, v = 1 / (1 - a / 2 - b / 2); if (p < a) return v * p * p / (2 * a); if (p > 1 - b) { var q = 1 - p; return 1 - v * q * q / (2 * b); } return v * (p - a / 2); }
+  function smooth(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+  function seeded(seed) { var s = (seed * 9973 + 7) >>> 0 || 1; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+  $('back').addEventListener('click', function () { if (hooks.onBack) hooks.onBack(); });
+
+  var nav = $('nav');
+  ORDER.forEach(function (k) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = ROOMS[k].short;
+    b.style.setProperty('--c', ROOMS[k].css); b.dataset.room = k;
+    b.addEventListener('click', function () { goRoom(k); });
+    nav.appendChild(b);
+  });
+
+  var panel = $('panel');
+  function openPanel(ex) {
+    hideWelcome();
+    var r = ROOMS[ex.room];
+    root.style.setProperty('--accent', r.css);
+    panel.innerHTML = '';
+    var top = document.createElement('div'); top.className = 'ptop';
+    var no = document.createElement('span'); no.className = 'no'; no.textContent = '展品編號 ' + ex.id;
+    var cl = document.createElement('button'); cl.type = 'button'; cl.className = 'close'; cl.textContent = '關閉';
+    cl.addEventListener('click', closePanel);
+    top.appendChild(no); top.appendChild(cl); panel.appendChild(top);
+    var h = document.createElement('h2'); h.textContent = ex.title; panel.appendChild(h);
+    var rm = document.createElement('p'); rm.className = 'room'; rm.textContent = '展廳 ' + ex.room + '｜' + r.label + '（' + r.sub + '）'; panel.appendChild(rm);
+    var q = document.createElement('blockquote'); q.textContent = ex.quote; panel.appendChild(q);
+    var h3 = document.createElement('h3'); h3.textContent = '展品說明'; panel.appendChild(h3);
+    if (ex.desc) {
+      ex.desc.forEach(function (t) { var p = document.createElement('p'); p.className = 'desc'; p.textContent = t; panel.appendChild(p); });
+    } else {
+      var ul = document.createElement('ul');
+      ex.ev.forEach(function (e) {
+        var li = document.createElement('li');
+        var t = document.createElement('span'); t.className = 'tag ' + e[0]; t.textContent = TAGNAME[e[0]];
+        var s = document.createElement('span'); s.textContent = e[1];
+        li.appendChild(t); li.appendChild(s); ul.appendChild(li);
+      });
+      panel.appendChild(ul);
+    }
+    var ask = document.createElement('div'); ask.className = 'ask';
+    var sm = document.createElement('small'); sm.textContent = '反思問題';
+    ask.appendChild(sm); ask.appendChild(document.createTextNode(ex.ask)); panel.appendChild(ask);
+    panel.hidden = false; panel.scrollTop = 0;
+    resize();
+    cl.focus({ preventScroll: true });
+  }
+  function closePanel() { panel.hidden = true; resize(); }
+
+  var fl = $('fallback-list');
+  EXHIBITS.forEach(function (ex) {
+    var li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.textContent = ex.id + '　' + ex.title + '　（' + ROOMS[ex.room].label + '）';
+    b.addEventListener('click', function () { openPanel(ex); });
+    li.appendChild(b); fl.appendChild(li);
+  });
+
+  /* ---------- WebGL ---------- */
+  var canvas = $('gl'), renderer = null;
+  try {
+    if (!window.THREE) throw new Error('no three');
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  } catch (e) {
+    renderer = null;
+    root.classList.add('nogl');
+    $('hint').hidden = true;
+    return { resume: function () {}, pause: function () {}, destroy: function () { root.innerHTML = ''; }, go: function (id) { EXHIBITS.forEach(function (x) { if (x.id === id) openPanel(x); }); }, webgl: false };
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0c0e13);
+  scene.fog = new THREE.Fog(0x0c0e13, 12, 34);
+  var camera = new THREE.PerspectiveCamera(68, 1, 0.1, 80);
+  camera.rotation.order = 'YXZ';
+  var EYE = 1.65, H = 4.6, HALF = 6, DOORW = 3.2;
+
+  function canvasTex(w, h, draw) {
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    var t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+    return t;
+  }
+  function hex(n) { return '#' + ('000000' + n.toString(16)).slice(-6); }
+
+  function drawArt(ctx, w, h, kind, seed, accent) {
+    var r = seeded(seed), g;
+    g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#171a22'); g.addColorStop(1, '#090b10');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    ctx.lineWidth = 2;
+    var i;
+    if (kind === 'mirror') {
+      var cx = w * (0.45 + r() * 0.1), cy = h * 0.46;
+      for (i = 0; i < 16; i++) {
+        ctx.strokeStyle = accent; ctx.globalAlpha = 0.55 - i * 0.03;
+        ctx.beginPath(); ctx.ellipse(cx, cy, 36 + i * 15, 56 + i * 21, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.globalAlpha = 1; ctx.fillStyle = '#05060a';
+      ctx.beginPath(); ctx.arc(cx, cy - 52, 40, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx, cy + 110, 96, 124, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.28; ctx.fillStyle = accent;
+      ctx.beginPath(); ctx.arc(cx + 34 + r() * 24, cy - 40, 40, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx + 34 + r() * 24, cy + 122, 96, 124, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    } else if (kind === 'chess') {
+      var cols = 6, rows = 8, cw = w / cols, ch = (h - 120) / rows;
+      for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) {
+        ctx.fillStyle = (x + y) % 2 ? '#10131a' : '#1c212c';
+        ctx.fillRect(x * cw, 60 + y * ch, cw, ch);
+      }
+      var pts = [];
+      for (i = 0; i < 7; i++) pts.push([cw * (0.5 + Math.floor(r() * cols)), 60 + ch * (0.5 + Math.floor(r() * rows))]);
+      ctx.strokeStyle = accent; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5;
+      ctx.beginPath(); pts.forEach(function (p, j) { j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.stroke();
+      ctx.globalAlpha = 1;
+      pts.forEach(function (p, j) {
+        ctx.fillStyle = j === 0 ? accent : '#07080c'; ctx.strokeStyle = accent;
+        ctx.beginPath(); ctx.arc(p[0], p[1], j === 0 ? 24 : 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+    } else if (kind === 'void') {
+      for (i = 0; i < 9; i++) {
+        var bx = r() * w, by = r() * h, s = 70 + r() * 170, a = r() * 6.28;
+        ctx.fillStyle = accent; ctx.globalAlpha = 0.05 + r() * 0.1;
+        ctx.beginPath(); ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a) * s, by + Math.sin(a) * s);
+        ctx.lineTo(bx + Math.cos(a + 1.9) * s * 0.6, by + Math.sin(a + 1.9) * s * 0.6);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      var px = w * (0.3 + r() * 0.4), py = h * (0.3 + r() * 0.35);
+      g = ctx.createRadialGradient(px, py, 0, px, py, 150);
+      g.addColorStop(0, accent); g.addColorStop(0.08, accent); g.addColorStop(0.09, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = 0.9; ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      ctx.globalAlpha = 0.18; ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(px, py, 120, 0, 6.3); ctx.fill();
+      ctx.globalAlpha = 1;
+    } else {
+      var half = w / 2;
+      g = ctx.createLinearGradient(0, 0, half, h); g.addColorStop(0, '#3b2a22'); g.addColorStop(1, '#14100e');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, half, h);
+      g = ctx.createLinearGradient(half, 0, w, h); g.addColorStop(0, '#13202e'); g.addColorStop(1, '#090c12');
+      ctx.fillStyle = g; ctx.fillRect(half, 0, half, h);
+      var off = 40 + r() * 50;
+      ctx.fillStyle = '#d9a46a'; ctx.beginPath(); ctx.arc(half * 0.5, h * 0.4, 60, 0, 6.3); ctx.fill();
+      ctx.fillRect(half * 0.5 - 58, h * 0.4 + 70, 116, 190);
+      ctx.fillStyle = '#7fa6d9'; ctx.globalAlpha = 0.85;
+      ctx.beginPath(); ctx.arc(half * 1.5, h * 0.4 + off, 60, 0, 6.3); ctx.fill();
+      ctx.fillRect(half * 1.5 - 58, h * 0.4 + off + 70, 116, 190 - off * 0.5);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = accent; ctx.lineWidth = 4; ctx.setLineDash([14, 10]);
+      ctx.beginPath(); ctx.moveTo(half, 0); ctx.lineTo(half, h); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, w - 2, h - 2);
+  }
+
+  /* ---------- 依作答生成的畫作：每題一種母題，作答決定大小、密度與方向；「最清晰」是單一焦點，「意外」是被打破的規律 ---------- */
+  function drawArt2(ctx, w, h, A, accent) {
+    var r = seeded(A.seed), i, g, k;
+    var DC = { M: '#d9a441', N: '#e07aa8', P: '#4fb8c4' };
+    function bg(role) {
+      if (role === 'odd') { g = ctx.createRadialGradient(w * 0.7, h * 0.25, 20, w * 0.5, h * 0.5, h * 0.9); g.addColorStop(0, '#22252f'); g.addColorStop(1, '#07080c'); }
+      else if (role === 'clear') { g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1b1e27'); g.addColorStop(1, '#08090d'); }
+      else { g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#1c1a22'); g.addColorStop(1, '#0a090d'); }
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    }
+    // 一個母題畫在 (x0,y0,ww,hh) 的範圍內；t＝0–1 的作答強度；odd＝要被打破的那一個元素（-1 表示沒有）
+    function motif(m, x0, y0, ww, hh, t, col, odd, rr) {
+      var cx = x0 + ww / 2, cy = y0 + hh / 2, n, j, el = [];
+      ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, ww, hh); ctx.clip();
+      var put = function (j, fn) { var o = j === odd; ctx.globalAlpha = o ? 1 : ctx.globalAlpha; ctx.strokeStyle = ctx.fillStyle = o ? '#f4f1ea' : col; fn(o); };
+      if (m === 0) {               // 同心環
+        n = 3 + Math.round(t * 9);
+        for (j = 0; j < n; j++) { ctx.globalAlpha = 0.25 + 0.6 * (1 - j / n); ctx.lineWidth = 1 + t * 3; put(j, function (o) { ctx.beginPath(); ctx.ellipse(cx + (o ? 30 : 0), cy + (o ? -20 : 0), 14 + j * (8 + 14 * t), (14 + j * (8 + 14 * t)) * (1.05 + 0.3 * rr()), 0, 0, 6.3); ctx.stroke(); }); }
+      } else if (m === 1) {        // 格子
+        var cols = 4 + Math.round(t * 4), cw = ww / (cols + 1);
+        for (j = 0; j < cols * Math.round(cols * hh / ww); j++) { var gx = j % cols, gy = Math.floor(j / cols), s = cw * (0.25 + 0.55 * t * (0.6 + 0.4 * rr()));
+          ctx.globalAlpha = 0.25 + 0.6 * rr(); put(j, function (o) { ctx.save(); ctx.translate(x0 + cw * (gx + 1), y0 + cw * (gy + 1)); if (o) ctx.rotate(0.6); ctx.fillRect(-s / 2, -s / 2, s, s); ctx.restore(); }); }
+      } else if (m === 2) {        // 放射
+        n = 10 + Math.round(t * 40); var R = Math.min(ww, hh) * (0.18 + 0.3 * t);
+        for (j = 0; j < n; j++) { var a = j / n * 6.283 + rr() * 0.1, L = R * (0.5 + rr()); ctx.globalAlpha = 0.35 + 0.5 * rr(); ctx.lineWidth = 1 + 2 * t;
+          put(j, function (o) { var aa = o ? a + 0.5 : a; ctx.beginPath(); ctx.moveTo(cx + Math.cos(aa) * 16, cy + Math.sin(aa) * 16); ctx.lineTo(cx + Math.cos(aa) * L * (o ? 1.6 : 1), cy + Math.sin(aa) * L * (o ? 1.6 : 1)); ctx.stroke(); }); }
+        ctx.globalAlpha = 0.9; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx, cy, 6 + 10 * t, 0, 6.3); ctx.fill();
+      } else if (m === 3) {        // 波
+        n = 5 + Math.round(t * 7); var amp = 6 + 34 * t, fr = 0.015 + 0.02 * rr();
+        for (j = 0; j < n; j++) { var yy = y0 + hh * (j + 1) / (n + 1), ph = rr() * 6; ctx.globalAlpha = 0.3 + 0.5 * rr(); ctx.lineWidth = 1.5 + 2 * t;
+          put(j, function (o) { ctx.beginPath(); for (var x = x0; x <= x0 + ww; x += 6) { var yv = yy + Math.sin(x * fr * (o ? 2.3 : 1) + ph) * amp * (o ? 1.8 : 1); x === x0 ? ctx.moveTo(x, yv) : ctx.lineTo(x, yv); } ctx.stroke(); }); }
+      } else if (m === 4) {        // 山層
+        n = 3 + Math.round(t * 4);
+        for (j = 0; j < n; j++) { var base = y0 + hh * (0.35 + 0.6 * j / n), top = hh * (0.12 + 0.35 * t) * (1 - j / n * 0.5); ctx.globalAlpha = 0.25 + 0.65 * (j + 1) / n;
+          put(j, function (o) { ctx.beginPath(); ctx.moveTo(x0, y0 + hh); ctx.lineTo(x0, base); var pk = x0 + ww * (0.2 + 0.6 * rr()); ctx.lineTo(pk, base - top * (o ? 1.7 : 1)); ctx.lineTo(x0 + ww, base - top * 0.3); ctx.lineTo(x0 + ww, y0 + hh); ctx.closePath(); if (o) { ctx.fillStyle = col; ctx.globalAlpha = 0.35; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = '#f4f1ea'; ctx.lineWidth = 3; ctx.stroke(); } else ctx.fill(); }); }
+      } else if (m === 5) {        // 星群
+        n = 6 + Math.round(t * 22); for (j = 0; j < n; j++) el.push([x0 + ww * (0.1 + 0.8 * rr()), y0 + hh * (0.1 + 0.8 * rr())]);
+        ctx.lineWidth = 1; ctx.globalAlpha = 0.35; ctx.strokeStyle = col; ctx.beginPath();
+        for (j = 1; j < n; j++) { var q = el[Math.floor(rr() * j)]; ctx.moveTo(q[0], q[1]); ctx.lineTo(el[j][0], el[j][1]); } ctx.stroke();
+        for (j = 0; j < n; j++) { ctx.globalAlpha = 0.6 + 0.4 * rr(); put(j, function (o) { ctx.beginPath(); ctx.arc(el[j][0], el[j][1], (2 + 6 * t * rr()) * (o ? 2.5 : 1), 0, 6.3); ctx.fill(); }); }
+      } else if (m === 6) {        // 螺旋
+        n = 20 + Math.round(t * 60); var turns = 2 + 3 * t;
+        for (j = 0; j < n; j++) { var u = j / n, aa = u * turns * 6.283, rad = 8 + u * Math.min(ww, hh) * 0.42; ctx.globalAlpha = 0.3 + 0.7 * u;
+          put(j, function (o) { ctx.beginPath(); ctx.arc(cx + Math.cos(aa) * rad * (o ? 1.25 : 1), cy + Math.sin(aa) * rad * (o ? 1.25 : 1), (1.5 + 5 * u * (0.4 + t)) * (o ? 2.2 : 1), 0, 6.3); ctx.fill(); }); }
+      } else {                     // 碎片
+        n = 5 + Math.round(t * 16);
+        for (j = 0; j < n; j++) { var bx = x0 + ww * rr(), by = y0 + hh * rr(), s2 = 20 + (40 + 110 * t) * rr(), a2 = rr() * 6.28; ctx.globalAlpha = 0.12 + 0.35 * rr();
+          put(j, function (o) { ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(a2) * s2, by + Math.sin(a2) * s2); ctx.lineTo(bx + Math.cos(a2 + 1.9) * s2 * 0.6, by + Math.sin(a2 + 1.9) * s2 * 0.6); ctx.closePath(); o ? ctx.stroke() : ctx.fill(); }); }
+      }
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
+    var T = function (v) { return 0.3 + 0.7 * Math.max(0, Math.min(1, (v - 1) / 4)); };   // 低分也保留一定密度，畫面不會空掉
+    if (A.role === 'clear') {             // 最清晰的一面：母題鋪在下層，正中一個銳利的焦點
+      bg('clear');
+      motif(A.motif, 30, 40, w - 60, h - 80, T(A.v), accent, -1, r);
+      var fx = w * 0.5, fy = h * (A.v >= 3 ? 0.38 : 0.62), R0 = 26 + 40 * T(A.v);
+      ctx.globalAlpha = 0.18; ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(fx, fy, R0 * 2.6, 0, 6.3); ctx.fill();
+      ctx.globalAlpha = 1; ctx.fillStyle = '#f4f1ea'; ctx.beginPath(); ctx.arc(fx, fy, R0 * 0.55, 0, 6.3); ctx.fill();
+      ctx.strokeStyle = '#f4f1ea'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(fx, fy, R0, 0, 6.3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(fx, fy + (A.v >= 3 ? R0 : -R0)); ctx.lineTo(fx, A.v >= 3 ? h - 40 : 40); ctx.stroke();
+    } else if (A.role === 'odd') {        // 意外的一面：規律之中，有一個不一樣的元素
+      bg('odd');
+      motif(A.motif, 24, 24, w - 48, h - 48, T(A.v), accent, 1 + Math.floor(r() * 4), r);
+      ctx.strokeStyle = 'rgba(244,241,234,.55)'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 7]);
+      var ex0 = A.v > A.exp ? 0.25 : 0.75; ctx.beginPath(); ctx.moveTo(w * ex0, 0); ctx.lineTo(w * (1 - ex0), h); ctx.stroke(); ctx.setLineDash([]);
+    } else if (A.role === 'pair') {       // 兩種聲音：左右兩個母題，中間一道縫
+      bg('pair');
+      motif(A.a.motif, 0, 0, w / 2 - 6, h, T(A.a.v), DC[A.d] || accent, -1, r);
+      motif(A.b.motif, w / 2 + 6, 0, w / 2 - 6, h, T(A.b.v), '#9fb4d9', -1, r);
+      ctx.strokeStyle = accent; ctx.lineWidth = 3; ctx.setLineDash([14, 10]); ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h); ctx.stroke(); ctx.setLineDash([]);
+    } else if (A.role === 'one') {        // 一致的聲音：同一個母題，左右對稱
+      bg('pair');
+      ctx.save(); motif(A.motif, 0, 0, w / 2, h, T(A.v), accent, -1, seeded(A.seed)); ctx.restore();
+      ctx.save(); ctx.translate(w, 0); ctx.scale(-1, 1); motif(A.motif, 0, 0, w / 2, h, T(A.v), accent, -1, seeded(A.seed)); ctx.restore();
+    } else if (A.role === 'now') {        // 此刻的你：三個光球，大小＝三項的百分位，互相重疊
+      bg('pair');
+      ctx.globalCompositeOperation = 'lighter';
+      [['M', 0.5, 0.33], ['N', 0.33, 0.6], ['P', 0.67, 0.6]].forEach(function (q) {
+        var p = A.pct[q[0]] / 100, R1 = 50 + 130 * p, x = w * q[1], y = h * q[2];
+        g = ctx.createRadialGradient(x, y, 0, x, y, R1); g.addColorStop(0, DC[q[0]]); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = 0.5 + 0.5 * p; ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        for (k = 0; k < 4; k++) { ctx.globalAlpha = 0.25; ctx.strokeStyle = DC[q[0]]; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, R1 * (0.4 + k * 0.2), 0, 6.3); ctx.stroke(); }
+      });
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, w - 2, h - 2);
+  }
+
+  function textTex(w, h, lines, opts) {
+    return canvasTex(w, h, function (ctx) {
+      ctx.clearRect(0, 0, w, h);
+      if (opts.bg) { ctx.fillStyle = opts.bg; ctx.fillRect(0, 0, w, h); }
+      ctx.textBaseline = 'middle'; ctx.textAlign = opts.align || 'center';
+      lines.forEach(function (l) {
+        ctx.font = l.font; ctx.fillStyle = l.color;
+        if ('letterSpacing' in ctx) ctx.letterSpacing = l.spacing || '0px';
+        ctx.fillText(l.text, (opts.align === 'left' ? 28 : w / 2), l.y);
+      });
+    });
+  }
+
+  function build() {
+    var STD = THREE.MeshStandardMaterial;
+    var wallMat = new STD({ color: 0x2a2d36, roughness: 0.95 });
+    var trimMat = new STD({ color: 0x1d1f27, roughness: 0.8 });
+    var floorTex = canvasTex(128, 128, function (ctx, w, h) {
+      ctx.fillStyle = '#15171d'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 2; ctx.strokeRect(0, 0, w, h);
+    });
+    floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(22, 22);
+    var floor = new THREE.Mesh(new THREE.PlaneGeometry(44, 44), new STD({ map: floorTex, roughness: 0.7, metalness: 0.1 }));
+    floor.rotation.x = -Math.PI / 2; scene.add(floor);
+    var ceil = new THREE.Mesh(new THREE.PlaneGeometry(44, 44), new STD({ color: 0x101217, roughness: 1 }));
+    ceil.rotation.x = Math.PI / 2; ceil.position.y = H; scene.add(ceil);
+
+    function box(x, y, z, w, h, d, mat) {
+      var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z); scene.add(m); return m;
+    }
+    var T = 0.3, L = 12 + T;
+    var seg = (HALF - DOORW / 2);
+    [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(function (d) {
+      var ns = d[0] === 0, off = HALF;
+      [-1, 1].forEach(function (s) {
+        var along = s * (DOORW / 2 + seg / 2);
+        if (ns) box(along, H / 2, d[1] * off, seg + (s ? 0.15 : 0), H, T, wallMat);
+        else box(d[0] * off, H / 2, along, T, H, seg + 0.15, wallMat);
+      });
+      if (ns) box(0, 3.4 + (H - 3.4) / 2, d[1] * off, DOORW, H - 3.4, T, trimMat);
+      else box(d[0] * off, 3.4 + (H - 3.4) / 2, 0, T, H - 3.4, DOORW, trimMat);
+    });
+    ['A', 'B', 'C', 'D'].forEach(function (k) {
+      var d = ROOMS[k].d, c = roomCenter(k);
+      if (d[0] === 0) {
+        box(c.x, H / 2, c.z + d[1] * HALF, L, H, T, wallMat);
+        box(c.x - HALF, H / 2, c.z, T, H, L, wallMat);
+        box(c.x + HALF, H / 2, c.z, T, H, L, wallMat);
+      } else {
+        box(c.x + d[0] * HALF, H / 2, c.z, T, H, L, wallMat);
+        box(c.x, H / 2, c.z - HALF, L, H, T, wallMat);
+        box(c.x, H / 2, c.z + HALF, L, H, T, wallMat);
+      }
+    });
+
+    scene.add(new THREE.HemisphereLight(0x8a93a8, 0x12141a, 0.4));
+    ORDER.forEach(function (k) {
+      var c = roomCenter(k);
+      var p = new THREE.PointLight(ROOMS[k].hex, k === 'lobby' ? 0.9 : 1.25, 17, 1.4);
+      p.position.set(c.x, 3.7, c.z); scene.add(p);
+    });
+
+    ['A', 'B', 'C', 'D'].forEach(function (k) {
+      var d = ROOMS[k].d, r = ROOMS[k];
+      var tex = textTex(768, 200, [
+        { text: k + '　' + r.label, font: '700 62px "Noto Serif TC", serif', color: r.css, y: 80, spacing: '4px' },
+        { text: r.sub, font: '400 34px "Noto Sans TC", sans-serif', color: '#a5a39b', y: 146 }
+      ], {});
+      var sign = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 0.78), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+      sign.position.set(d[0] * (HALF - 0.2), 4.0, d[1] * (HALF - 0.2));
+      sign.rotation.y = Math.atan2(-d[0], -d[1]);
+      scene.add(sign);
+      var strip = new THREE.Mesh(new THREE.PlaneGeometry(DOORW, 0.22), new THREE.MeshBasicMaterial({ color: r.hex }));
+      strip.rotation.x = -Math.PI / 2; strip.position.set(d[0] * HALF, 0.012, d[1] * HALF);
+      if (d[0] !== 0) strip.rotation.z = Math.PI / 2;
+      scene.add(strip);
+    });
+
+    var plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.8, 0.9, 32), new STD({ color: 0x1d1f27, roughness: 0.6 }));
+    plinth.position.set(0, 0.45, 0); scene.add(plinth);
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.025, 8, 48), new THREE.MeshBasicMaterial({ color: 0xebe8e1 }));
+    ring.rotation.x = Math.PI / 2; ring.position.set(0, 0.92, 0); scene.add(ring);
+    var title = textTex(512, 160, [
+      { text: 'DARK MUSEUM', font: '700 44px "Noto Serif TC", serif', color: '#ebe8e1', y: 56, spacing: '8px' },
+      { text: '歡迎來到你的另一面', font: '400 30px "Noto Sans TC", sans-serif', color: '#a5a39b', y: 112 }
+    ], {});
+    var tp = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.6), new THREE.MeshBasicMaterial({ map: title, transparent: true }));
+    tp.position.set(0, 1.5, 0); scene.add(tp);
+    scene.userData.title = tp;
+    ['A', 'B', 'C', 'D'].forEach(function (k) {
+      var c = roomCenter(k), d = ROOMS[k].d;
+      var bm = box(c.x, 0.3, c.z, d[0] === 0 ? 2.6 : 0.8, 0.46, d[0] === 0 ? 0.8 : 2.6, new STD({ color: 0x241f1b, roughness: 0.8 }));
+      bm.userData.bench = k; benchList.push(bm);
+    });
+
+    /* ---------- 裝飾：大廳與四間展廳各有主題。只是外觀，不影響計分，也不遮住展品 ---------- */
+    var anim = scene.userData.anim = [];
+    var BASIC = THREE.MeshBasicMaterial;
+    var DIMC = { M: 0xd9a441, N: 0xe07aa8, P: 0x4fb8c4 };
+    function glow(col, op) { return new BASIC({ color: col, transparent: op != null, opacity: op == null ? 1 : op }); }
+    function loc(k, u, v) { var c = roomCenter(k), d = ROOMS[k].d; return { x: c.x + d[0] * v - d[1] * u, z: c.z + d[1] * v + d[0] * u }; }
+    function wallAt(k, side, s, off) {
+      var d = ROOMS[k].d, a = HALF - T / 2 - off;
+      var p = side === 'far' ? loc(k, s, a) : side === 'R' ? loc(k, a, s) : loc(k, -a, s);
+      var yaw = side === 'far' ? Math.atan2(-d[0], -d[1]) : side === 'R' ? Math.atan2(d[1], -d[0]) : Math.atan2(-d[1], d[0]);
+      return { x: p.x, z: p.z, yaw: yaw };
+    }
+    var WALLSPOTS = [['far', -3.9], ['far', 3.9], ['L', -3.9], ['L', 3.9], ['R', -3.9], ['R', 3.9]];
+    function floorDecal(geo, mat, x, z) { var m = new THREE.Mesh(geo, mat); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.016, z); scene.add(m); return m; }
+    function ringDecal(x, z, r0, r1, mat) { return floorDecal(new THREE.RingGeometry(r0, r1, 72), mat, x, z); }
+    function stripOn(k, side, s, col) {
+      var w = wallAt(k, side, s, 0.03), m = new THREE.Mesh(new THREE.BoxGeometry(0.07, 3.4, 0.04), glow(col));
+      m.position.set(w.x, 2.4, w.z); m.rotation.y = w.yaw; scene.add(m);
+    }
+
+    /* 大廳：地面羅盤（四條光帶指向四間展廳）、四根角柱、緩慢旋轉的光環、門兩側的旗幟 */
+    ['A', 'B', 'C', 'D'].forEach(function (k) {
+      var d = ROOMS[k].d, col = ROOMS[k].hex;
+      var sp = floorDecal(new THREE.PlaneGeometry(4.1, 0.14), glow(col, 0.8), d[0] * 3.1, d[1] * 3.1);
+      if (d[0] === 0) sp.rotation.z = Math.PI / 2;
+      [-1, 1].forEach(function (s) {
+        var u = s * 3.9, off = 0.04, g = new THREE.Group();
+        g.position.set(d[0] * (5.85 - off) - d[1] * u, 2.4, d[1] * (5.85 - off) + d[0] * u);
+        g.rotation.y = Math.atan2(-d[0], -d[1]);
+        g.add(new THREE.Mesh(new THREE.PlaneGeometry(0.62, 2.5), new STD({ color: 0x1a1c24, roughness: 0.9, side: THREE.DoubleSide })));
+        var st = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.12), glow(col)); st.position.set(0, 1.05, 0.01); g.add(st);
+        var dm = new THREE.Mesh(new THREE.CircleGeometry(0.17, 4), glow(col)); dm.position.set(0, 0.25, 0.01); g.add(dm);
+        var dm2 = new THREE.Mesh(new THREE.CircleGeometry(0.08, 4), glow(col)); dm2.position.set(0, -0.35, 0.01); g.add(dm2);
+        scene.add(g);
+      });
+    });
+    ringDecal(0, 0, 2.2, 2.26, glow(0xebe8e1, 0.35)); ringDecal(0, 0, 3.5, 3.56, glow(0xebe8e1, 0.25)); ringDecal(0, 0, 4.8, 4.84, glow(0xebe8e1, 0.18));
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (s, i) {
+      var x = s[0] * 4.9, z = s[1] * 4.9, col = ROOMS['ABCD'.charAt(i)].hex;
+      var cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, H, 18), new STD({ color: 0x20232c, roughness: 0.7 }));
+      cyl.position.set(x, H / 2, z); scene.add(cyl);
+      [3.7, 0.5].forEach(function (y) { var b = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.03, 8, 28), glow(col)); b.rotation.x = Math.PI / 2; b.position.set(x, y, z); scene.add(b); });
+      solids.push({ x: x, z: z, r: 0.55 });
+    });
+    var halo = new THREE.Group(); halo.position.set(0, H - 0.5, 0);
+    var hr = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.04, 8, 96), glow(0xebe8e1)); hr.rotation.x = Math.PI / 2; halo.add(hr);
+    ['A', 'B', 'C', 'D'].forEach(function (k) {
+      var d = ROOMS[k].d;
+      var s = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), glow(ROOMS[k].hex)); s.position.set(d[0] * 3.4, 0, d[1] * 3.4); halo.add(s);
+      var w = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.5, 4), glow(0x77777c)); w.position.set(d[0] * 3.4, 0.25, d[1] * 3.4); halo.add(w);
+    });
+    scene.add(halo); anim.push(function (dt) { halo.rotation.y += dt * 0.08; });
+
+    /* A 鏡像之室：金框長鏡、地面同心圈、懸掛的光球、四角的金球 */
+    var mirrorTex = canvasTex(128, 320, function (ctx, w, h) {
+      var g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#e9eef7'); g.addColorStop(0.35, '#8f98ab'); g.addColorStop(0.55, '#5d6679'); g.addColorStop(1, '#cfd6e4');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.beginPath(); ctx.moveTo(w * 0.15, 0); ctx.lineTo(w * 0.45, 0); ctx.lineTo(w * 0.1, h); ctx.lineTo(-w * 0.2, h); ctx.fill();
+    });
+    var goldFrame = new STD({ color: 0xb08a43, roughness: 0.35, metalness: 0.7, emissive: 0xd0a96a, emissiveIntensity: 0.18 });
+    var mirrorMat = new BASIC({ map: mirrorTex });
+    WALLSPOTS.forEach(function (m) {
+      var w = wallAt('A', m[0], m[1], 0.05), g = new THREE.Group();
+      g.position.set(w.x, 2.35, w.z); g.rotation.y = w.yaw;
+      g.add(new THREE.Mesh(new THREE.BoxGeometry(1.25, 3.0, 0.08), goldFrame));
+      var p = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 2.75), mirrorMat); p.position.z = 0.05; g.add(p);
+      scene.add(g);
+    });
+    (function () {
+      var c = roomCenter('A');
+      ringDecal(c.x, c.z, 1.6, 1.64, glow(0xd0a96a, 0.4)); ringDecal(c.x, c.z, 2.3, 2.36, glow(0xd0a96a, 0.5)); ringDecal(c.x, c.z, 3.0, 3.04, glow(0xd0a96a, 0.3));
+      var orbs = [];
+      for (var i = 0; i < 7; i++) {
+        var a = i / 7 * Math.PI * 2, rr = 1.2 + (i % 2) * 0.5, by = 3.0 + (i % 3) * 0.35;
+        var sph = new THREE.Mesh(new THREE.SphereGeometry(0.12 + (i % 3) * 0.04, 16, 12), glow(0xe8c47a));
+        sph.position.set(c.x + Math.cos(a) * rr, by, c.z + Math.sin(a) * rr); scene.add(sph);
+        var wire = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, H - by, 4), glow(0x8a7a52));
+        wire.position.set(sph.position.x, by + (H - by) / 2, sph.position.z); scene.add(wire);
+        orbs.push({ m: sph, by: by, ph: i });
+      }
+      anim.push(function (dt, t) { orbs.forEach(function (o) { o.m.position.y = o.by + Math.sin(t * 0.8 + o.ph) * 0.08; }); });
+      [[-4.7, -4.7], [-4.7, 4.7], [4.7, -4.7], [4.7, 4.7]].forEach(function (uv) {
+        var p = loc('A', uv[0], uv[1]);
+        var col = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.0, 0.5), new STD({ color: 0x22201d, roughness: 0.6 })); col.position.set(p.x, 0.5, p.z); scene.add(col);
+        var o = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 18), new STD({ color: 0xd9b46a, metalness: 0.9, roughness: 0.25, emissive: 0xd0a96a, emissiveIntensity: 0.35 })); o.position.set(p.x, 1.32, p.z); scene.add(o);
+        solids.push({ x: p.x, z: p.z, r: 0.5 });
+      });
+    })();
+
+    /* B 操盤者之室：棋盤地面、被線牽著的小棋子、牆上的青綠光條 */
+    (function () {
+      var c = roomCenter('B');
+      var chessTex = canvasTex(256, 256, function (ctx, w, h) {
+        for (var i = 0; i < 6; i++) for (var j = 0; j < 6; j++) { ctx.fillStyle = (i + j) % 2 ? '#18332f' : '#0c1817'; ctx.fillRect(i * w / 6, j * h / 6, w / 6 + 1, h / 6 + 1); }
+        ctx.strokeStyle = 'rgba(88,179,168,.55)'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, w - 6, h - 6);
+      });
+      var bd = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2), new STD({ map: chessTex, roughness: 0.6 }));
+      bd.rotation.x = -Math.PI / 2; bd.position.set(c.x, 0.014, c.z); scene.add(bd);
+      WALLSPOTS.forEach(function (m) { stripOn('B', m[0], m[1], 0x58b3a8); });
+      var prof = [[0.001, 0], [0.18, 0], [0.18, 0.05], [0.1, 0.1], [0.07, 0.34], [0.13, 0.39], [0.13, 0.42], [0.07, 0.45], [0.001, 0.45]].map(function (p) { return new THREE.Vector2(p[0] * 1.8, p[1] * 1.8); });
+      var pawnGeo = new THREE.LatheGeometry(prof, 24), pawnMat = new STD({ color: 0x1f3d3a, roughness: 0.4, metalness: 0.3, emissive: 0x58b3a8, emissiveIntensity: 0.25 });
+      var tm = glow(0x58b3a8, 0.8), puppets = [];
+      [[-4.5, -4.3], [-4.5, 4.3], [4.5, -4.3], [4.5, 4.3]].forEach(function (uv, i) {
+        var p = loc('B', uv[0], uv[1]), g = new THREE.Group(); g.position.set(p.x, H, p.z);
+        var st = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 1.1, 4), tm); st.position.y = -0.55; g.add(st);
+        var bar = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.04, 0.04), new STD({ color: 0x2a3a39, roughness: 0.5 })); bar.position.y = -1.1; g.add(bar);
+        var bar2 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.4), new STD({ color: 0x2a3a39, roughness: 0.5 })); bar2.position.y = -1.1; g.add(bar2);
+        var pw = new THREE.Mesh(pawnGeo, pawnMat); pw.position.y = -3.7; g.add(pw);
+        var hd = new THREE.Mesh(new THREE.SphereGeometry(0.17, 18, 14), pawnMat); hd.position.y = -2.74; g.add(hd);
+        var pos = new Float32Array([-0.3, -1.1, 0, -0.1, -2.9, 0, 0.3, -1.1, 0, 0.1, -2.9, 0, 0, -1.1, 0.2, 0, -2.6, 0, 0, -1.1, -0.2, 0, -2.6, 0]);
+        var lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        g.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x58b3a8, transparent: true, opacity: 0.8 })));
+        scene.add(g); puppets.push({ g: g, ph: i * 1.7 });
+        solids.push({ x: p.x, z: p.z, r: 0.45 });
+      });
+      anim.push(function (dt, t) { puppets.forEach(function (q) { q.g.rotation.z = Math.sin(t * 0.9 + q.ph) * 0.05; q.g.rotation.x = Math.cos(t * 0.7 + q.ph) * 0.03; }); });
+    })();
+
+    /* C 無聲之室：吸音尖劈牆面、向外擴散的漣漪、緩緩飄落的微塵 */
+    (function () {
+      var c = roomCenter('C');
+      var cone = new THREE.ConeGeometry(0.184, 0.2, 4); cone.rotateY(Math.PI / 4); cone.rotateX(Math.PI / 2); cone.translate(0, 0, 0.1);
+      var foamMat = new STD({ color: 0x262d3d, roughness: 1, emissive: 0x1a2438, emissiveIntensity: 0.45 });
+      var backMat = new STD({ color: 0x0f131b, roughness: 1 });
+      var COLS = 6, ROWS = 9, SP = 0.26;
+      WALLSPOTS.forEach(function (m) {
+        var w = wallAt('C', m[0], m[1], 0.02), g = new THREE.Group();
+        g.position.set(w.x, 2.35, w.z); g.rotation.y = w.yaw;
+        var bk = new THREE.Mesh(new THREE.PlaneGeometry(COLS * SP + 0.08, ROWS * SP + 0.08), backMat); bk.position.z = 0.005; g.add(bk);
+        var im = new THREE.InstancedMesh(cone, foamMat, COLS * ROWS), mt = new THREE.Matrix4();
+        for (var i = 0; i < COLS; i++) for (var j = 0; j < ROWS; j++) { mt.setPosition((i - (COLS - 1) / 2) * SP, (j - (ROWS - 1) / 2) * SP, 0.01); im.setMatrixAt(i * ROWS + j, mt); }
+        g.add(im); scene.add(g);
+      });
+      var rings = [];
+      [1.7, 2.5, 3.3, 4.1, 4.9].forEach(function (r, i) {
+        var mat = glow(0x8fa9de, 0.5 - i * 0.08); ringDecal(c.x, c.z, r, r + 0.035, mat); rings.push({ mat: mat, base: 0.5 - i * 0.08, i: i });
+      });
+      anim.push(function (dt, t) { rings.forEach(function (r) { r.mat.opacity = r.base * (0.55 + 0.45 * Math.sin(t * 0.9 - r.i * 0.9)); }); });
+      var N = 110, pp = new Float32Array(N * 3), rnd = seeded(77), sp = [];
+      for (var i = 0; i < N; i++) { pp[i * 3] = c.x + (rnd() - 0.5) * 10.4; pp[i * 3 + 1] = rnd() * H; pp[i * 3 + 2] = c.z + (rnd() - 0.5) * 10.4; sp.push(0.5 + rnd()); }
+      var pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+      scene.add(new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xbcd0ff, size: 0.06, transparent: true, opacity: 0.6, depthWrite: false })));
+      anim.push(function (dt) { for (var i = 0; i < N; i++) { pp[i * 3 + 1] -= dt * 0.1 * sp[i]; if (pp[i * 3 + 1] < 0) pp[i * 3 + 1] += H; } pg.attributes.position.needsUpdate = true; });
+    })();
+
+    /* D 真實之室：地面三角（三個維度的頂點）、懸浮碎片、牆上三色光條 */
+    (function () {
+      var c = roomCenter('D'), R = 2.5, keys = ['M', 'N', 'P'], V = [];
+      keys.forEach(function (kk, i) { var a = Math.PI / 2 + i * Math.PI * 2 / 3; V.push({ x: c.x + Math.cos(a) * R, z: c.z + Math.sin(a) * R }); });
+      keys.forEach(function (kk, i) {
+        var p = V[i], q = V[(i + 1) % 3], dx = q.x - p.x, dz = q.z - p.z, len = Math.hypot(dx, dz);
+        var e = new THREE.Mesh(new THREE.BoxGeometry(len, 0.02, 0.07), glow(DIMC[kk], 0.85));
+        e.position.set((p.x + q.x) / 2, 0.02, (p.z + q.z) / 2); e.rotation.y = -Math.atan2(dz, dx); scene.add(e);
+        floorDecal(new THREE.CircleGeometry(0.26, 32), glow(DIMC[kk], 0.9), p.x, p.z);
+        stripOn('D', WALLSPOTS[i * 2][0], WALLSPOTS[i * 2][1], DIMC[kk]); stripOn('D', WALLSPOTS[i * 2 + 1][0], WALLSPOTS[i * 2 + 1][1], DIMC[kk]);
+      });
+      ringDecal(c.x, c.z, 0.3, 0.34, glow(0xebe8e1, 0.5));
+      var shards = [];
+      for (var i = 0; i < 9; i++) {
+        var a = i * 0.7, rr = 1.3 + (i % 4) * 0.55, kk = keys[i % 3];
+        var sm = new THREE.Mesh(new THREE.CircleGeometry(0.26 + 0.09 * (i % 3), 3), new BASIC({ color: DIMC[kk], transparent: true, opacity: 0.78, side: THREE.DoubleSide }));
+        sm.position.set(c.x + Math.cos(a) * rr, 2.5 + 0.5 * Math.sin(i * 1.3), c.z + Math.sin(a) * rr);
+        sm.rotation.x = 0.5 + i * 0.37; scene.add(sm); shards.push({ m: sm, by: sm.position.y, ph: i, sp: 0.25 + 0.04 * i });
+      }
+      anim.push(function (dt, t) { shards.forEach(function (s) { s.m.rotation.y += dt * s.sp; s.m.position.y = s.by + Math.sin(t * 0.6 + s.ph) * 0.1; }); });
+    })();
+
+    var hits = [];
+
+    /* ---------- 3D 展品：形狀完全由作答結果決定，沒有隨機成分 ---------- */
+    var DIMHUE = { M: 0xd9a441, N: 0xe07aa8, P: 0x4fb8c4 };
+    function unitMats(col) {
+      return {
+        on: new STD({ color: col, emissive: col, emissiveIntensity: 0.9, roughness: 0.4 }),
+        range: new STD({ color: col, emissive: col, emissiveIntensity: 0.35, roughness: 0.4, transparent: true, opacity: 0.45 }),
+        off: new STD({ color: 0x2a2d36, emissive: 0x15171c, roughness: 0.8 })
+      };
+    }
+    // 20 個單位：前 floor(lo/5) 個實心亮，到 ceil(hi/5) 個半亮，其餘暗灰；答題少於 3 題全暗
+    function unitStates(dt) {
+      var out = [], ok = dt.n >= 3, lo5 = Math.floor(dt.lo / 5), hi5 = Math.ceil(dt.hi / 5);
+      for (var i = 0; i < 20; i++) out.push(!ok ? 'off' : i < lo5 ? 'on' : i < hi5 ? 'range' : 'off');
+      return out;
+    }
+    function cylBetween(p, q, rad, mat) {
+      var v = new THREE.Vector3().subVectors(q, p), len = v.length();
+      var m = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, len, 6), mat);
+      m.position.copy(p).add(q).multiplyScalar(0.5);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize());
+      return m;
+    }
+    function bead(rad) { return new THREE.Mesh(new THREE.SphereGeometry(rad, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffffff })); }
+    function labelSprite(text, col) {
+      var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTex(256, 96, [{ text: text, font: '500 44px "Noto Sans TC", sans-serif', color: col, y: 58 }], {}), transparent: true, depthTest: false }));
+      s.scale.set(0.9, 0.34, 1); s.renderOrder = 4; return s;
+    }
+    /* ---------- 神經網路生成的專屬造型：外形由 6 維潛在座標 z 決定，珠子／絲線／漣漪來自 27 題的實際作答與模型推測 ---------- */
+    function bloomGeo(z, o) {
+      var SEG = 96, ROW = 44, pos = [], col = [], idx = [], i, j, k, MM = [2, 3, 4, 5, 3, 6];
+      var tw = 1.4 * Math.tanh(z[5] / 1.5), A = [], PH = [];
+      for (k = 0; k < 6; k++) { A.push(0.2 * Math.tanh(z[k] / 1.4) * (o.amp || 1)); PH.push(z[k] * 1.3 + k * 1.1); }
+      for (j = 0; j <= ROW; j++) {
+        var y = j / ROW, rb = o.rb(y) * (1 + 0.3 * Math.tanh(z[3] / 1.5) * Math.cos(Math.PI * 2 * y) + 0.22 * Math.tanh(z[4] / 1.5) * Math.sin(Math.PI * 3 * y));
+        for (i = 0; i <= SEG; i++) {
+          var th = i / SEG * Math.PI * 2, s = 0;
+          for (k = 0; k < 6; k++) s += A[k] * Math.sin(Math.PI * Math.min(1, y * 0.9 + 0.05 + k * 0.03)) * Math.cos(MM[k] * th + PH[k] + tw * y);
+          var r = rb * (1 + s);
+          pos.push(Math.cos(th) * r, y * o.h, Math.sin(th) * r);
+          if (o.grad) { var c = o.grad(y); col.push(c[0], c[1], c[2]); }
+        }
+      }
+      for (j = 0; j < ROW; j++) for (i = 0; i < SEG; i++) { var a0 = j * (SEG + 1) + i, b0 = a0 + 1, c0 = a0 + SEG + 1, d0 = c0 + 1; idx.push(a0, c0, b0, b0, c0, d0); }
+      var g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      if (o.grad) g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      g.setIndex(idx); g.computeVertexNormals();
+      return g;
+    }
+    function nnBeads(spin, grp, acc, place) {      // 實心＝你的答案；半透明幽靈＝模型對沒答題的推測
+      var solid = new STD({ color: acc, emissive: acc, emissiveIntensity: 0.8, roughness: 0.35 });
+      var ghost = new STD({ color: acc, emissive: acc, emissiveIntensity: 0.55, roughness: 0.5, transparent: true, opacity: 0.32, depthWrite: false });
+      grp.ids.forEach(function (id, j) {
+        var ans = grp.act[j] > 0, v = ans ? grp.act[j] : grp.ev[j];
+        var m = new THREE.Mesh(new THREE.SphereGeometry(0.035 + 0.02 * v, 14, 10), ans ? solid : ghost);
+        place(m, j, v, ans); spin.add(m);
+      });
+    }
+    function fillNN(spin, dt, acc) {
+      var z = dt.z, mesh, j, hue = '#' + ('000000' + acc.toString(16)).slice(-6);
+      var two = function (v) { return Math.tanh(v / 1.5); };
+      if (dt.kind === 'nn_mirror') {          // 鏡像之室：z 決定外形的鏡面體，作答與推測是繞著它的螺旋珠子
+        var gm = bloomGeo(z, { h: 1.55, amp: 1.9, rb: function (y) { return 0.42 * Math.pow(Math.sin(Math.PI * y), 0.7) * (1 + 0.15 * Math.sin(y * 5)); } });
+        mesh = new THREE.Mesh(gm, new STD({ color: 0xcfd8e6, metalness: 0.7, roughness: 0.2, emissive: 0x2a3644, side: THREE.DoubleSide }));
+        mesh.position.y = 0.05; spin.add(mesh);
+        nnBeads(spin, dt.g, acc, function (m, j, v) { var a = j * 2.399 + z[0], y = 0.2 + j * 0.15, r = 0.95 + 0.1 * (v - 3); m.position.set(Math.cos(a) * r, y, Math.sin(a) * r); });
+      } else if (dt.kind === 'nn_strings') {   // 操盤者之室：絲線牽著的形體；線＝題，粗細＝作答，牽的高度＝分數
+        var gs = bloomGeo(z, { h: 1.05, amp: 1.8, rb: function (y) { return 0.3 * Math.pow(Math.sin(Math.PI * y), 0.6) * (1 + 0.35 * Math.cos(y * 3)); } });
+        mesh = new THREE.Mesh(gs, new STD({ color: 0xe6e0d2, roughness: 0.4, emissive: 0x2c2a24, side: THREE.DoubleSide }));
+        mesh.position.y = 0.04; spin.add(mesh);
+        [0, Math.PI / 2].forEach(function (r) { var b = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.04, 0.05), new STD({ color: 0x3a3a40, roughness: 0.5 })); b.rotation.y = r; b.position.y = 2.4; spin.add(b); });
+        var tr = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.02, 8, 48), new STD({ color: 0x3a3a40, roughness: 0.5 })); tr.rotation.x = Math.PI / 2; tr.position.y = 2.32; spin.add(tr);
+        var onM = new STD({ color: acc, emissive: acc, emissiveIntensity: 0.9, roughness: 0.4 });
+        var offM = new STD({ color: acc, emissive: acc, emissiveIntensity: 0.4, roughness: 0.5, transparent: true, opacity: 0.3, depthWrite: false });
+        dt.g.ids.forEach(function (id, j) {
+          var ans = dt.g.act[j] > 0, v = ans ? dt.g.act[j] : dt.g.ev[j], a = j / 9 * Math.PI * 2 + z[1] * 0.2;
+          var top = new THREE.Vector3(Math.cos(a) * 0.7, 2.32, Math.sin(a) * 0.7);
+          var ba = a + 0.4 * two(z[2]), rr = 0.3 * Math.pow(Math.sin(Math.PI * Math.min(1, (0.25 + 0.12 * v) / 1.05)), 0.6) * 1.1;
+          var bot = new THREE.Vector3(Math.cos(ba) * (rr + 0.04), 0.04 + 0.25 + 0.12 * v, Math.sin(ba) * (rr + 0.04));
+          spin.add(cylBetween(top, bot, ans ? 0.006 + 0.0045 * v : 0.008, ans ? onM : offM));
+        });
+      } else if (dt.kind === 'nn_ripple') {     // 無聲之室：玻璃罩下由 z 決定外形的鐘，向外擴散的橢圓漣漪（一圈一題）
+        mesh = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 0.05, 48), new STD({ color: 0x15171d, roughness: 0.7 }));
+        mesh.position.y = 0.025; spin.add(mesh);
+        var gb = bloomGeo(z, { h: 0.78, amp: 1.2, rb: function (y) { return 0.36 * Math.pow(Math.sin(Math.PI * Math.min(1, y * 1.05)), 0.45) * (1 - 0.55 * y); } });
+        mesh = new THREE.Mesh(gb, new STD({ color: 0xa58b5a, metalness: 0.4, roughness: 0.4, emissive: 0x2a2314, side: THREE.DoubleSide }));
+        mesh.position.y = 0.05; spin.add(mesh);
+        mesh = new THREE.Mesh(new THREE.SphereGeometry(0.5, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), new STD({ color: 0xcfe0ff, transparent: true, opacity: 0.16, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false }));
+        mesh.scale.y = 1.5; mesh.position.y = 0.05; spin.add(mesh);
+        var rOn = new STD({ color: acc, emissive: acc, emissiveIntensity: 0.9, roughness: 0.4 });
+        var rOff = new STD({ color: acc, emissive: acc, emissiveIntensity: 0.4, roughness: 0.5, transparent: true, opacity: 0.3, depthWrite: false });
+        dt.g.ids.forEach(function (id, j) {
+          var ans = dt.g.act[j] > 0, v = ans ? dt.g.act[j] : dt.g.ev[j];
+          var m = new THREE.Mesh(new THREE.TorusGeometry(0.58 + j * 0.072 + 0.025 * (v - 3), ans ? 0.006 + 0.0045 * v : 0.007, 6, 72), ans ? rOn : rOff);
+          m.scale.set(1 + 0.12 * two(z[j % 6]), 1 - 0.12 * two(z[(j + 3) % 6]), 1);
+          m.rotation.x = Math.PI / 2; m.rotation.z = z[(j + 1) % 6] * 0.5; m.position.y = 0.065; spin.add(m);
+        });
+      } else if (dt.kind === 'nn_bloom') {      // 真實之室：整體的潛在形狀，三圈珠子是 27 題（金＝M、粉＝N、青＝P）
+        var HM = 0xd9a441, HN = 0xe07aa8, HP = 0x4fb8c4;
+        var cl = function (h) { return [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255]; };
+        var c0 = cl(HM), c1 = cl(HN), c2 = cl(HP);
+        var gd = bloomGeo(z, { h: 1.7, amp: 1.8, rb: function (y) { return 0.4 * Math.pow(Math.sin(Math.PI * y), 0.65) * (1 + 0.3 * Math.sin(y * 7)); },
+          grad: function (y) { var t = y < 0.5 ? y * 2 : (y - 0.5) * 2, A = y < 0.5 ? c0 : c1, B = y < 0.5 ? c1 : c2; return [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t]; } });
+        mesh = new THREE.Mesh(gd, new STD({ vertexColors: true, roughness: 0.45, emissive: 0x222222, side: THREE.DoubleSide }));
+        spin.add(mesh);
+        dt.groups.forEach(function (gr, gi) {
+          var hu = { M: HM, N: HN, P: HP }[gr.d], y0 = [0.42, 0.85, 1.28][gi];
+          nnBeads(spin, gr, hu, function (m, j, v) { var a = j / 9 * Math.PI * 2 + gi * 0.7 + z[gi] * 0.3; m.position.set(Math.cos(a) * (0.95 + 0.1 * (v - 3)), y0 + 0.05 * Math.sin(j * 1.7), Math.sin(a) * (0.95 + 0.1 * (v - 3))); });
+          var ringM = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.008, 6, 64), new THREE.MeshBasicMaterial({ color: hu, transparent: true, opacity: 0.35 }));
+          ringM.rotation.x = Math.PI / 2; ringM.position.y = y0; spin.add(ringM);
+        });
+      }
+    }
+    /* ---------- 8 種結構不同的造型（晶簇、繩結、珊瑚、疊石、螺貝、星環、扭塔、陶瓶）：種類由答題型態選，細節由每題作答與 6 維座標 z 決定 ---------- */
+    function fillForm(spin, dt, acc) {
+      var z = dt.z, th = function (v) { return Math.tanh(v / 1.5); };
+      var DC = { M: 0xd9a441, N: 0xe07aa8, P: 0x4fb8c4 }, multi = dt.groups.length > 1;
+      var el = [];                                   // 每一題：v＝1–5（有答用實際作答，沒答用推測）、t＝0–1、ans、顏色、所屬組
+      dt.groups.forEach(function (g, gi) { g.ids.forEach(function (id, j) { var ans = g.act[j] > 0, v = ans ? g.act[j] : g.ev[j]; el.push({ v: v, t: (v - 1) / 4, ans: ans, col: multi ? DC[g.d] : acc, g: gi, j: j }); }); });
+      var n = el.length, mc = {};
+      function mat(e) {
+        var k = e.col + (e.ans ? 's' : 'g');
+        if (!mc[k]) mc[k] = e.ans ? new STD({ color: e.col, emissive: e.col, emissiveIntensity: 0.55, roughness: 0.35, metalness: 0.1 })
+                                  : new STD({ color: e.col, emissive: e.col, emissiveIntensity: 0.4, roughness: 0.5, transparent: true, opacity: 0.28, depthWrite: false });
+        return mc[k];
+      }
+      var BODY = { A: 0xcfd8e6, B: 0xe6e0d2, C: 0xa58b5a, D: 0xd8cbd6 }[dt.room] || 0xdddddd;
+      var body = new STD({ color: BODY, metalness: dt.room === 'A' ? 0.6 : 0.25, roughness: 0.35, emissive: 0x1c1c22 });
+      var up = new THREE.Vector3(0, 1, 0), m, i, s = multi ? 0.8 : 1;
+      function orient(o, dir) { o.quaternion.setFromUnitVectors(up, dir.clone().normalize()); }
+      var f = dt.fam;
+      if (f === 0) {                                  // 晶簇：岩座上放射出的晶柱
+        m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.38, 0), body); m.scale.set(1, 0.45, 1); m.position.y = 0.14; m.rotation.y = z[0]; spin.add(m);
+        var spread = 0.55 + 0.35 * (th(z[1]) + 1) / 2;
+        el.forEach(function (e, k) {
+          var a = k * 2.399 + z[0], el2 = 0.15 + spread * Math.sqrt((k + 0.5) / n) * 1.2;
+          var dir = new THREE.Vector3(Math.sin(el2) * Math.cos(a), Math.cos(el2), Math.sin(el2) * Math.sin(a));
+          var L = (0.4 + 0.95 * e.t) * s, w = (0.06 + 0.04 * e.t) * s;
+          var c = new THREE.Mesh(new THREE.OctahedronGeometry(1, 0), mat(e)); c.scale.set(w, L / 2, w);
+          orient(c, dir); c.position.copy(dir.clone().multiplyScalar(0.12 + L / 2)).add(new THREE.Vector3(0, 0.22, 0)); spin.add(c);
+        });
+      } else if (f === 1) {                           // 繩結：環面結，珠子串在結上
+        var PQ = [[2, 3], [2, 5], [3, 4], [3, 5], [2, 7], [3, 7]], pq = PQ[Math.min(5, Math.floor((th(z[2]) + 1) / 2 * 6))], R = 0.42 + 0.08 * th(z[3]);
+        var gk = new THREE.Group(); gk.position.y = 1.05; gk.rotation.x = 0.35 * th(z[4]); gk.rotation.z = 0.35 * th(z[5]); spin.add(gk);
+        gk.add(new THREE.Mesh(new THREE.TorusKnotGeometry(R, 0.045, 220, 10, pq[0], pq[1]), body));
+        el.forEach(function (e, k) {
+          var u = (k + 0.5) / n * Math.PI * 2 * pq[0], qu = pq[1] / pq[0] * u, cs = Math.cos(qu);
+          var b = new THREE.Mesh(new THREE.SphereGeometry((0.035 + 0.05 * e.t) * s, 14, 10), mat(e));
+          b.position.set(R * (2 + cs) * 0.5 * Math.cos(u), R * (2 + cs) * 0.5 * Math.sin(u), R * Math.sin(qu) * 0.5); gk.add(b);
+        });
+        spin.add(cylBetween(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 1.05 - R * 1.4, 0), 0.025, body));
+      } else if (f === 2) {                           // 珊瑚：主幹分出三叢，每根末梢是一題
+        var top = new THREE.Vector3(0, 0.55 + 0.15 * th(z[3]), 0), open = 0.35 + 0.3 * (th(z[1]) + 1) / 2;
+        spin.add(cylBetween(new THREE.Vector3(0, 0, 0), top, 0.07, body));
+        var K = multi ? 3 : 3, per = Math.ceil(n / K);
+        for (var cI = 0; cI < K; cI++) {
+          var a0 = cI / K * Math.PI * 2 + z[0], mid = top.clone().add(new THREE.Vector3(Math.cos(a0) * 0.28, 0.32, Math.sin(a0) * 0.28));
+          spin.add(cylBetween(top, mid, 0.04, body));
+          for (var q = 0; q < per; q++) {
+            var e = el[cI * per + q]; if (!e) break;
+            var aa = a0 + (q - (per - 1) / 2) * open * (multi ? 0.45 : 0.6), L2 = (0.35 + 0.75 * e.t) * s, tilt = 0.35 + 0.5 * (th(z[2]) + 1) / 2;
+            var tip = mid.clone().add(new THREE.Vector3(Math.cos(aa) * Math.sin(tilt) * L2, Math.cos(tilt) * L2, Math.sin(aa) * Math.sin(tilt) * L2));
+            spin.add(cylBetween(mid, tip, (0.012 + 0.016 * e.t) * s, mat(e)));
+            var bb = new THREE.Mesh(new THREE.SphereGeometry((0.025 + 0.02 * e.t) * s, 10, 8), mat(e)); bb.position.copy(tip); spin.add(bb);
+          }
+        }
+      } else if (f === 3) {                           // 疊石：一塊石頭一題，由下往上疊（27 題時三座並排）
+        var cols = multi ? dt.groups.length : 1;
+        for (var gI = 0; gI < cols; gI++) {
+          var cx = cols > 1 ? Math.cos(gI / cols * Math.PI * 2 + z[0]) * 0.42 : 0, cz = cols > 1 ? Math.sin(gI / cols * Math.PI * 2 + z[0]) * 0.42 : 0, y = 0;
+          el.filter(function (e) { return e.g === gI; }).forEach(function (e, k) {
+            var r = (0.1 + 0.17 * e.t) * (cols > 1 ? 0.75 : 1), hh = r * (0.45 + 0.15 * Math.sin(k * 2.1 + z[1]));
+            var st = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), mat(e)); st.scale.set(r, hh, r * 0.85);
+            st.rotation.y = k * 1.3 + z[2]; st.position.set(cx + 0.07 * th(z[3]) * Math.sin(k * 1.7 + z[4]), y + hh, cz + 0.07 * th(z[5]) * Math.cos(k * 1.3)); y += hh * 1.9; spin.add(st);
+          });
+        }
+      } else if (f === 4) {                           // 螺貝：上升收窄的螺旋，棘刺朝外
+        var turns = 2.3 + 1.2 * (th(z[0]) + 1) / 2, pts = [], H = 1.6, pw = 1 + 0.4 * th(z[1]);
+        var sp = function (t) { var a = t * turns * Math.PI * 2, R2 = 0.08 + 0.5 * Math.pow(1 - t, pw); return new THREE.Vector3(Math.cos(a) * R2, 0.1 + H * t, Math.sin(a) * R2); };
+        for (i = 0; i <= 120; i++) pts.push(sp(i / 120));
+        spin.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 240, 0.045, 8, false), body));
+        el.forEach(function (e, k) {
+          var t = 0.04 + 0.92 * (k + 0.5) / n, p = sp(t), out = new THREE.Vector3(p.x, 0.25 * (th(z[2]) + 1), p.z).normalize(), L3 = (0.12 + 0.38 * e.t) * s;
+          var c = new THREE.Mesh(new THREE.ConeGeometry((0.03 + 0.02 * e.t) * s, L3, 8), mat(e)); orient(c, out); c.position.copy(p.clone().add(out.clone().multiplyScalar(L3 / 2))); spin.add(c);
+        });
+      } else if (f === 5) {                           // 星環：中心球與一題一圈的傾斜環
+        m = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 16), body); m.position.y = 1.1; spin.add(m);
+        spin.add(cylBetween(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0.93, 0), 0.02, body));
+        el.forEach(function (e, k) {
+          var tr = new THREE.Mesh(new THREE.TorusGeometry(0.26 + 0.62 * (k + 1) / n, (0.006 + 0.016 * e.t) * (multi ? 0.8 : 1), 6, 72), mat(e));
+          tr.position.y = 1.1; tr.rotation.set(k * 0.7 * (0.4 + 0.6 * (th(z[0]) + 1) / 2) + z[1], k * 0.9 + z[2], th(z[3]) * k * 0.15); spin.add(tr);
+        });
+      } else if (f === 6) {                           // 扭塔：一層一題，逐層扭轉
+        var tw = (0.12 + 0.25 * Math.abs(th(z[0]))) * (z[0] < 0 ? -1 : 1) * (multi ? 0.33 : 1), lean = 0.25 * th(z[1]), hh2 = 1.8 / n, depth = 0.35 + 0.35 * (th(z[2]) + 1) / 2;
+        el.forEach(function (e, k) {
+          var w = 0.22 + 0.5 * e.t, sl = new THREE.Mesh(new THREE.BoxGeometry(w, hh2 * 0.82, w * depth), mat(e));
+          sl.position.set(lean * k / n, hh2 * (k + 0.5), 0.15 * th(z[3]) * Math.sin(k / n * Math.PI)); sl.rotation.y = k * tw; spin.add(sl);
+        });
+        spin.add(cylBetween(new THREE.Vector3(0, 0, 0), new THREE.Vector3(lean, 1.8, 0), 0.02, body));
+      } else {                                        // 陶瓶：輪廓就是作答，稜角數由 z 決定
+        var SEGS = [4, 5, 6, 8, 12, 48][Math.min(5, Math.floor((th(z[0]) + 1) / 2 * 6))], pr = [new THREE.Vector2(0.001, 0), new THREE.Vector2(0.2, 0)], H2 = 1.6;
+        var rr = el.map(function (e) { return 0.1 + 0.33 * e.t; }), yy = el.map(function (e, k) { return 0.08 + H2 * (k + 0.5) / n; });
+        for (i = 0; i < n - 1; i++) for (var u2 = 0; u2 < 4; u2++) { var w2 = (1 - Math.cos(Math.PI * u2 / 4)) / 2; pr.push(new THREE.Vector2(rr[i] + (rr[i + 1] - rr[i]) * w2, yy[i] + (yy[i + 1] - yy[i]) * u2 / 4)); }
+        pr.push(new THREE.Vector2(rr[n - 1], yy[n - 1]), new THREE.Vector2(rr[n - 1] * (1 + 0.4 * th(z[1])) + 0.04, yy[n - 1] + 0.1));
+        m = new THREE.Mesh(new THREE.LatheGeometry(pr, SEGS), new STD({ color: BODY, metalness: 0.2, roughness: 0.4, emissive: 0x1c1c22, side: THREE.DoubleSide, flatShading: SEGS < 12 })); m.rotation.y = z[2]; spin.add(m);
+        el.forEach(function (e, k) { var ring = new THREE.Mesh(new THREE.TorusGeometry(rr[k] + 0.012, (0.012 + 0.006 * e.t) * (multi ? 0.7 : 1), 6, Math.max(SEGS, 24)), mat(e)); ring.rotation.x = Math.PI / 2; ring.position.y = yy[k]; spin.add(ring); });
+      }
+    }
+    function fillSculpture(spin, ex, acc) {
+      var dt = ex.data, i, a, mats, st, mesh;
+      var col = '#' + ('000000' + acc.toString(16)).slice(-6);
+      if (dt.kind === 'nn_form') { fillForm(spin, dt, acc); return; }
+      if (dt.kind.indexOf('nn_') === 0) { fillNN(spin, dt, acc); return; }
+      if (dt.kind === 'mirror') {            // 鏡像之室：圓鏡＋一圈 20 根光芒
+        mats = unitMats(acc); st = unitStates(dt);
+        mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.05, 48), new STD({ color: 0xc6d6e6, metalness: 0.5, roughness: 0.15, emissive: 0x2a3644 }));
+        mesh.rotation.x = Math.PI / 2; mesh.position.y = 1.35; spin.add(mesh);
+        mesh = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.03, 10, 48), new STD({ color: 0x8e8a80, metalness: 0.6, roughness: 0.3 }));
+        mesh.position.y = 1.35; spin.add(mesh);
+        mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.64, 10), new STD({ color: 0x3a3a40, roughness: 0.5 }));
+        mesh.position.y = 0.32; spin.add(mesh);
+        for (i = 0; i < 20; i++) {
+          a = -Math.PI / 2 - (i + 0.5) / 20 * Math.PI * 2;
+          mesh = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.28, 8), mats[st[i]]);
+          mesh.position.set(Math.cos(a) * 0.92, 1.35 + Math.sin(a) * 0.92, 0);
+          mesh.rotation.z = a - Math.PI / 2; spin.add(mesh);
+        }
+        if (dt.n >= 3) { a = -Math.PI / 2 - dt.pct / 100 * Math.PI * 2; mesh = bead(0.05); mesh.position.set(Math.cos(a) * 0.72, 1.35 + Math.sin(a) * 0.72, 0.04); spin.add(mesh); }
+      } else if (dt.kind === 'strings') {    // 操盤者之室：棋子＋20 條絲線
+        mats = unitMats(acc); st = unitStates(dt);
+        var prof = [[0.001, 0], [0.3, 0], [0.3, 0.06], [0.18, 0.12], [0.12, 0.5], [0.2, 0.56], [0.2, 0.6], [0.12, 0.64], [0.001, 0.64]].map(function (p) { return new THREE.Vector2(p[0], p[1]); });
+        mesh = new THREE.Mesh(new THREE.LatheGeometry(prof, 28), new STD({ color: 0xe6e0d2, roughness: 0.45, emissive: 0x2c2a24 }));
+        mesh.position.y = 0.04; spin.add(mesh);
+        mesh = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 14), new STD({ color: 0xe6e0d2, roughness: 0.45, emissive: 0x2c2a24 }));
+        mesh.position.y = 0.82; spin.add(mesh);
+        [0, Math.PI / 2].forEach(function (r) { mesh = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.04, 0.05), new STD({ color: 0x3a3a40, roughness: 0.5 })); mesh.rotation.y = r; mesh.position.y = 2.4; spin.add(mesh); });
+        mesh = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.02, 8, 48), new STD({ color: 0x3a3a40, roughness: 0.5 })); mesh.rotation.x = Math.PI / 2; mesh.position.y = 2.32; spin.add(mesh);
+        mesh = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.018, 8, 36), new STD({ color: 0x3a3a40, roughness: 0.5 })); mesh.rotation.x = Math.PI / 2; mesh.position.y = 0.5; spin.add(mesh);
+        for (i = 0; i < 20; i++) {
+          a = i / 20 * Math.PI * 2;
+          var top = new THREE.Vector3(Math.cos(a) * 0.7, 2.32, Math.sin(a) * 0.7), bot = new THREE.Vector3(Math.cos(a + 0.5) * 0.26, 0.5, Math.sin(a + 0.5) * 0.26);
+          spin.add(cylBetween(top, bot, st[i] === 'off' ? 0.008 : 0.016, mats[st[i]]));
+        }
+        if (dt.n >= 3) { a = dt.pct / 100 * Math.PI * 2; mesh = bead(0.05); mesh.position.set(Math.cos(a) * 0.7, 2.32, Math.sin(a) * 0.7); spin.add(mesh); }
+      } else if (dt.kind === 'ripple') {     // 無聲之室：玻璃罩下沒有鈴舌的鐘，向外擴散 20 圈漣漪
+        mats = unitMats(acc); st = unitStates(dt);
+        mesh = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 0.05, 48), new STD({ color: 0x15171d, roughness: 0.7 }));
+        mesh.position.y = 0.025; spin.add(mesh);
+        var bp = [[0.001, 0], [0.38, 0], [0.36, 0.05], [0.3, 0.25], [0.22, 0.5], [0.12, 0.62], [0.1, 0.7], [0.001, 0.72]].map(function (p) { return new THREE.Vector2(p[0], p[1]); });
+        mesh = new THREE.Mesh(new THREE.LatheGeometry(bp, 28), new STD({ color: 0xa58b5a, metalness: 0.4, roughness: 0.4, emissive: 0x2a2314, side: THREE.DoubleSide }));
+        mesh.position.y = 0.05; spin.add(mesh);
+        mesh = new THREE.Mesh(new THREE.SphereGeometry(0.5, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xcfe0ff, transparent: true, opacity: 0.16, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false }));
+        mesh.scale.y = 1.5; mesh.position.y = 0.05; spin.add(mesh);
+        for (i = 0; i < 20; i++) {
+          mesh = new THREE.Mesh(new THREE.TorusGeometry(0.58 + i * 0.033, st[i] === 'off' ? 0.008 : 0.013, 6, 72), mats[st[i]]);
+          mesh.rotation.x = Math.PI / 2; mesh.position.y = 0.065; spin.add(mesh);
+        }
+        if (dt.n >= 3) { mesh = bead(0.05); mesh.position.set(0, 0.1, 0.58 + Math.min(19, dt.pct / 5) * 0.033); spin.add(mesh); }
+      } else if (dt.kind === 'shape') {      // 真實之室：三根柱子，高度＝百分位，半透明段＝合理範圍
+        var NAMES = { N: '自戀', M: '馬基維利', P: '精神病態' }, HMAX = 1.8;
+        mesh = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.015, 6, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 }));
+        mesh.rotation.x = Math.PI / 2; mesh.position.y = HMAX * 0.5; spin.add(mesh);   // 第 50 百分位
+        dt.dims.forEach(function (x, j) {
+          var an = Math.PI / 2 + j * Math.PI * 2 / 3, px = Math.cos(an) * 0.4, pz = Math.sin(an) * 0.4, hue = DIMHUE[x.d], ok = x.n >= 3;
+          var h = ok ? Math.max(0.03, x.pct / 100 * HMAX) : 0.05;
+          mesh = new THREE.Mesh(new THREE.CylinderGeometry(ok ? 0.16 : 0.05, ok ? 0.16 : 0.05, h, 24), ok ? new STD({ color: hue, emissive: hue, emissiveIntensity: 0.7, roughness: 0.4 }) : new STD({ color: 0x2a2d36, emissive: 0x15171c, roughness: 0.8 }));
+          mesh.position.set(px, h / 2, pz); spin.add(mesh);
+          if (ok) {
+            var rh = Math.max(0.03, (x.hi - x.lo) / 100 * HMAX);
+            mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, rh, 24, 1, true), new STD({ color: hue, emissive: hue, emissiveIntensity: 0.3, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
+            mesh.position.set(px, x.lo / 100 * HMAX + rh / 2, pz); spin.add(mesh);
+            mesh = bead(0.06); mesh.position.set(px, h, pz); spin.add(mesh);
+          }
+          var lb = labelSprite(NAMES[x.d], '#' + ('000000' + hue.toString(16)).slice(-6));
+          lb.scale.set(0.7, 0.26, 1); lb.position.set(Math.cos(an) * 0.84, 0.16, Math.sin(an) * 0.84); spin.add(lb);
+        });
+      }
+    }
+    function make3D(ex, pos, n) {
+      var R = ROOMS[ex.room], px = pos.x + n.x * 2.4, pz = pos.z + n.z * 2.4;
+      var base = new THREE.Group(); base.position.set(px, 0, pz); base.rotation.y = Math.atan2(n.x, n.z); scene.add(base);
+      var plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.85, 0.9, 32), new STD({ color: 0x1d1f27, roughness: 0.6, emissive: R.hex, emissiveIntensity: 0.06 }));
+      plinth.position.y = 0.45; base.add(plinth);
+      var rim = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.02, 8, 48), new THREE.MeshBasicMaterial({ color: R.hex }));
+      rim.rotation.x = Math.PI / 2; rim.position.y = 0.9; base.add(rim);
+      var pt = textTex(512, 112, [{ text: ex.id + '　' + ex.title, font: '500 34px "Noto Sans TC", sans-serif', color: '#ebe8e1', y: 56 }], { bg: '#0f1117' });
+      var plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.21), new THREE.MeshBasicMaterial({ map: pt }));
+      plaque.position.set(0, 0.5, 0.82); base.add(plaque);
+      var spin = new THREE.Group(); spin.position.y = 0.9; base.add(spin);
+      fillSculpture(spin, ex, R.hex);
+      var ms = [plinth, plaque];
+      spin.traverse(function (o) { if (o.isMesh) ms.push(o); });
+      ms.forEach(function (m) { m.userData.ex = ex; m.userData.spin = spin; hits.push(m); sculptHits.push(m); });
+      solids.push({ x: px, z: pz, r: ex.data.kind === 'ripple' ? 1.3 : 0.95 });
+      sculpts.push({ group: spin, pausedUntil: 0 });
+      var lt = new THREE.PointLight(R.hex, 0.9, 6, 1.6); lt.position.set(px + n.x * 1.3, 3.0, pz + n.z * 1.3); scene.add(lt);
+      ex._a = { x: px, z: pz, nx: n.x, nz: n.z };
+    }
+
+    EXHIBITS.forEach(function (ex) {
+      var k = ex.room, d = ROOMS[k].d, c = roomCenter(k);
+      var pos, n;
+      if (ex.wall === 'far') { pos = { x: c.x + d[0] * HALF, z: c.z + d[1] * HALF }; n = { x: -d[0], z: -d[1] }; }
+      else {
+        var p = ex.wall === 'left' ? { x: -d[1], z: d[0] } : { x: d[1], z: -d[0] };
+        pos = { x: c.x + p.x * HALF, z: c.z + p.z * HALF }; n = { x: -p.x, z: -p.z };
+      }
+      if (ex.data) { make3D(ex, pos, n); return; }
+      var g = new THREE.Group();
+      g.position.set(pos.x + n.x * (T / 2 + 0.02), 2.4, pos.z + n.z * (T / 2 + 0.02));
+      g.rotation.y = Math.atan2(n.x, n.z);
+      var frame = new THREE.Mesh(new THREE.BoxGeometry(2.5, 3.0, 0.1), new STD({ color: 0x1b1d24, emissive: ROOMS[k].hex, emissiveIntensity: 0.12, roughness: 0.5, metalness: 0.4 }));
+      g.add(frame);
+      var art = canvasTex(512, 640, function (ctx, w, h) { if (ex.art) drawArt2(ctx, w, h, ex.art, hex(ROOMS[k].hex)); else drawArt(ctx, w, h, ex.kind, ex.seed, hex(ROOMS[k].hex)); });
+      var paint = new THREE.Mesh(new THREE.PlaneGeometry(2.28, 2.84), new THREE.MeshBasicMaterial({ map: art }));
+      paint.position.z = 0.06; g.add(paint);
+      var plaqueTex = textTex(512, 112, [
+        { text: ex.id + '　' + ex.title, font: '500 34px "Noto Sans TC", sans-serif', color: '#ebe8e1', y: 56 }
+      ], { bg: '#0f1117' });
+      var plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.42), new THREE.MeshBasicMaterial({ map: plaqueTex }));
+      plaque.position.set(0, -1.82, 0.03); g.add(plaque);
+      frame.userData.ex = ex; paint.userData.ex = ex; plaque.userData.ex = ex;
+      hits.push(frame, paint, plaque);
+      scene.add(g);
+      ex._a = { x: pos.x, z: pos.z, nx: n.x, nz: n.z };
+    });
+    avatar = makeAvatar(); scene.add(avatar);
+    return hits;
+  }
+
+  /* 代表使用者的小人：白色圓潤人偶（大圓頭、兩顆小眼睛、會擺動的手腳），三顆繞身的光球代表三個分數。腳下光環隨展廳換色，頭上有「你」 */
+  function makeAvatar() {
+    var STD = THREE.MeshStandardMaterial, g = new THREE.Group();
+    var skin = new STD({ color: 0xf3f1ec, roughness: 0.42, metalness: 0.02, emissive: 0x3a3833 });
+    // 膠囊（r128 沒有 CapsuleGeometry）：從關節往下長 L，兩端是半球
+    function capsule(r, L, mat) {
+      var pts = [], i, a;
+      for (i = 0; i <= 8; i++) { a = -Math.PI / 2 + i / 8 * Math.PI / 2; pts.push(new THREE.Vector2(Math.max(0.0005, Math.cos(a) * r), -L + Math.sin(a) * r)); }
+      for (i = 0; i <= 8; i++) { a = i / 8 * Math.PI / 2; pts.push(new THREE.Vector2(Math.max(0.0005, Math.cos(a) * r), Math.sin(a) * r)); }
+      return new THREE.Mesh(new THREE.LatheGeometry(pts, 20), mat);
+    }
+    function joint(parent, x, y, z) { var j = new THREE.Group(); j.position.set(x, y, z); parent.add(j); return j; }
+    var prof = [[0.0005, 0.72], [0.15, 0.75], [0.2, 0.83], [0.195, 0.95], [0.19, 1.05], [0.215, 1.18], [0.205, 1.27], [0.14, 1.34], [0.06, 1.37], [0.0005, 1.375]]
+      .map(function (p) { return new THREE.Vector2(p[0], p[1]); });
+    // 一具身體（主體與三個影子共用同一套結構，影子每格複製主體的關節角度）
+    function body(parent, mat, eyes) {
+      var torso = new THREE.Mesh(new THREE.LatheGeometry(prof, 28), mat); torso.scale.z = 0.78; parent.add(torso);
+      var neck = joint(parent, 0, 1.36, 0), head = new THREE.Mesh(new THREE.SphereGeometry(0.25, 32, 24), mat);
+      head.position.y = 0.24; neck.add(head);
+      if (eyes) { var eyeM = new THREE.MeshBasicMaterial({ color: 0x15161a }); [-1, 1].forEach(function (s) { var e = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 8), eyeM); e.scale.set(0.8, 1.25, 0.5); e.position.set(s * 0.075, 0.27, -0.235); neck.add(e); }); }
+      var rig = { hip: [], knee: [], sh: [], el: [], neck: neck };
+      [-1, 1].forEach(function (s) {
+        var hip = joint(parent, s * 0.1, 0.8, 0); hip.add(capsule(0.088, 0.36, mat));
+        var knee = joint(hip, 0, -0.38, 0); knee.add(capsule(0.076, 0.34, mat));
+        var foot = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 10), mat); foot.scale.set(1.05, 0.6, 1.5); foot.position.set(0, -0.4, -0.04); knee.add(foot);
+        var sh = joint(parent, s * 0.245, 1.25, 0); sh.rotation.z = s * 0.14; sh.add(capsule(0.066, 0.26, mat));
+        var el = joint(sh, 0, -0.28, 0); el.add(capsule(0.06, 0.22, mat));
+        var hand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10), mat); hand.position.y = -0.3; el.add(hand);
+        rig.hip.push(hip); rig.knee.push(knee); rig.sh.push(sh); rig.el.push(el);
+      });
+      return rig;
+    }
+    g.userData.rig = body(g, skin, true);
+    /* 三顆繞身的光球＝三個分數：金＝馬基維利、粉＝自戀、青＝精神病態。分數越高越大、越亮、離身體越近；
+       答題太少的維度是一顆不發光的暗灰小球 */
+    var pr = (hooks && hooks.profile) || null, HUE = { M: 0xd9a441, N: 0xe07aa8, P: 0x4fb8c4 };
+    var orbTex = canvasTex(64, 64, function (ctx) { var gg = ctx.createRadialGradient(32, 32, 0, 32, 32, 32); gg.addColorStop(0, 'rgba(255,255,255,1)'); gg.addColorStop(0.3, 'rgba(255,255,255,.4)'); gg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = gg; ctx.fillRect(0, 0, 64, 64); });
+    var orbit = new THREE.Group(); g.add(orbit); g.userData.orbit = orbit; g.userData.orbs = [];
+    ['M', 'N', 'P'].forEach(function (d, i) {
+      var x = pr && pr[d], ok = !!(x && x.n >= 3), t = ok ? Math.max(0, Math.min(1, x.pct / 100)) : 0, col = new THREE.Color(ok ? HUE[d] : 0x4a4b52);
+      var a0 = i / 3 * Math.PI * 2, R = 0.66 - 0.2 * t, y = 0.95 + 0.2 * i, rr = ok ? 0.038 + 0.042 * t : 0.028;
+      var hold = new THREE.Group(); hold.position.set(Math.cos(a0) * R, y, Math.sin(a0) * R); orbit.add(hold);
+      hold.add(new THREE.Mesh(new THREE.SphereGeometry(rr, 18, 12), new THREE.MeshBasicMaterial({ color: col })));
+      var hit = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); hold.add(hit); orbHits.push(hit);   // 光球很小又在轉，點擊範圍放大
+      if (ok) { var gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: orbTex, color: col, transparent: true, opacity: 0.4 + 0.5 * t, depthWrite: false, blending: THREE.AdditiveBlending })); gl.scale.setScalar(0.2 + 0.32 * t); hold.add(gl); }
+      g.userData.orbs.push({ g: hold, y: y, ph: i * 2.1 });
+    });
+    var shadow = new THREE.Mesh(new THREE.CircleGeometry(0.36, 32), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }));
+    shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.012; g.add(shadow); g.userData.shadow = shadow;
+    ringMat = new THREE.MeshBasicMaterial({ color: 0xebe8e1, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
+    var ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.48, 40), ringMat);
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.014; g.add(ring); g.userData.ring = ring;
+    var tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTex(128, 128, [{ text: '你', font: '500 78px "Noto Sans TC", sans-serif', color: '#ebe8e1', y: 66 }], {}), transparent: true, depthTest: false }));
+    tag.scale.set(0.32, 0.32, 1); tag.position.y = 2.05; tag.renderOrder = 5; g.add(tag);
+    g.scale.setScalar(0.8);
+    return g;
+  }
+
+
+  /* 第三人稱：鏡頭在小人身後上方；靠牆時把鏡頭拉近，避免穿牆 */
+  function renderFrame() {
+    var px = camera.position.x, py = camera.position.y, pz = camera.position.z;
+    if (third && avatar) {
+      var fx = -Math.sin(yaw), fz = -Math.cos(yaw), d = BACK;
+      // 鏡頭距離平滑變化，避免走動時一跳一跳；長椅很矮，鏡頭不必避開
+      // 從小人往後一小步一小步檢查，碰到第一道牆就停（從遠端往回找，會穿過門洞看到隔壁展廳，造成跳動）
+      d = 0.3; while (d + 0.05 <= BACK && camInside(px - fx * (d + 0.05), pz - fz * (d + 0.05), false)) d += 0.05;
+      if (d + 0.05 <= BACK) { var lo2 = d, hi2 = d + 0.05; for (var bi = 0; bi < 6; bi++) { var mid2 = (lo2 + hi2) / 2; if (camInside(px - fx * mid2, pz - fz * mid2, false)) lo2 = mid2; else hi2 = mid2; } d = lo2; }   // 細分到連續值，避免 5 公分一格的跳動
+      var dw = d;                                                                   // 牆：一定要避開
+      d = 0.3; while (d + 0.05 <= dw && camInside(px - fx * (d + 0.05), pz - fz * (d + 0.05), true)) d += 0.05;   // 3D 展品：最好避開，但慢慢移
+      var nowR = performance.now(), cdt = Math.min(0.1, (nowR - (camLast || nowR)) / 1000); camLast = nowR;
+      if (camD == null || cdt === 0) camD = d;
+      else camD += (d - camD) * (1 - Math.exp(-(d < camD ? 7 : 3) * cdt));   // 平滑拉近／退回，不再一格一格跳
+      d = Math.min(dw, camD);
+      var t = performance.now() / 1000, bob = moving ? Math.abs(Math.sin(t * 8)) * 0.045 : 0;
+      var sitting = seated;
+      avatar.scale.setScalar(0.8);
+      var fyaw = sitting && seat ? seat.yaw : yaw, ffx = -Math.sin(fyaw), ffz = -Math.cos(fyaw);
+      // 坐下時往椅子前緣挪一點，讓小腿垂在椅子外
+      avatar.position.set(px + (sitting ? ffx * 0.2 : 0), sitting ? -0.06 : bob, pz + (sitting ? ffz * 0.2 : 0));
+      avatar.rotation.set(0, fyaw + debugTurn, moving && !sitting ? Math.sin(t * 8) * 0.04 : 0);
+      avatarShow = avatarShow ? d > 0.75 : d > 1.0; avatar.visible = avatarShow;   // 加遲滯，避免在臨界距離閃爍
+      var rg = avatar.userData.rig;
+      if (rg) {
+        var sw = moving && !sitting ? Math.sin(t * 9) : 0, idle = moving ? 0 : Math.sin(t * 1.6) * 0.04;
+        for (var si2 = 0; si2 < 2; si2++) {
+          var sg2 = si2 ? -1 : 1, w = sw * sg2;                         // 左右腳相反
+          if (sitting) {
+            rg.hip[si2].rotation.x = 1.5; rg.knee[si2].rotation.x = -1.45;
+            rg.sh[si2].rotation.x = 0.55; rg.el[si2].rotation.x = 0.6;
+          } else {
+            rg.hip[si2].rotation.x = w * 0.55;                           // 正值＝往前跨
+            rg.knee[si2].rotation.x = -(Math.max(0, -w) * 0.95 + (moving ? 0.12 : 0.02));   // 腳往後時膝蓋彎
+            rg.sh[si2].rotation.x = -w * 0.5 + idle;                     // 手和腳反向擺
+            rg.el[si2].rotation.x = moving ? 0.35 + Math.max(0, -w) * 0.3 : 0.08;
+          }
+        }
+        rg.neck.rotation.x = sitting ? 0.08 : (moving ? 0.06 : idle * 0.5);
+        avatar.userData.ring.visible = avatar.userData.shadow.visible = !sitting;
+        // 光球：繞著小人慢慢轉，各自輕輕上下浮動；走路時轉快一點
+        avatar.userData.orbit.rotation.y = t * (moving ? 1.6 : 0.9);
+        avatar.userData.orbs.forEach(function (o) { o.g.position.y = o.y + Math.sin(t * 1.8 + o.ph) * 0.05; });
+      }
+      camera.position.set(px - fx * d, EYE + LIFT, pz - fz * d);
+    } else if (avatar) avatar.visible = false;
+    viewPos = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
+    renderer.render(scene, camera);
+    camera.position.set(px, py, pz);
+  }
+  var orbHits = [];
+  var camD = null, camLast = 0, avatarShow = true, debugTurn = 0;   // debugTurn 只給測試用（從正面看小人）
+  // 鏡頭能放的位置：大廳、四個展室與門洞內，離牆 0.25 以上（不管展臺和長椅）
+  function camInside(x, z, withSolids) {
+    var Mc = 0.25, k, c, d;
+    if (withSolids) for (var si = 0; si < solids.length; si++) { var so = solids[si], rr = so.r * 0.9; if ((x - so.x) * (x - so.x) + (z - so.z) * (z - so.z) < rr * rr) return false; }
+    if (Math.abs(x) <= HALF - Mc && Math.abs(z) <= HALF - Mc) return true;
+    for (k = 0; k < 4; k++) {
+      var kk = 'ABCD'.charAt(k); c = roomCenter(kk); d = ROOMS[kk].d;
+      if (Math.abs(x - c.x) <= HALF - Mc && Math.abs(z - c.z) <= HALF - Mc) return true;
+      if (d[0] === 0 ? (Math.abs(x) <= DOORW / 2 - Mc && Math.abs(z - d[1] * HALF) <= 0.6) : (Math.abs(z) <= DOORW / 2 - Mc && Math.abs(x - d[0] * HALF) <= 0.6)) return true;
+    }
+    return false;
+  }
+  function standFor(ex) {
+    var a = ex._a, yw = Math.atan2(a.nx, a.nz), dist = third ? 4.9 - BACK + 0.3 : 4.9;
+    var x = a.x + a.nx * dist, z = a.z + a.nz * dist;
+    if (third) { x -= Math.cos(yw) * 1.5; z += Math.sin(yw) * 1.5; }   // 小人站在畫作的側邊，不擋住畫和名牌
+    return { x: x, z: z, yaw: yw };
+  }
+
+  /* ---------- camera control ---------- */
+  var yaw = 0, pitch = 0, yawT = 0, pitchT = 0, flight = null;
+  camera.position.set(0, EYE, 3.2);   // 大廳入口側，面向中央展臺
+  var solids = [], sculpts = [], sculptHits = [], benchList = [], seat = null, seated = false, sitTween = null, pendingSit = null, third = true, avatar = null, ringMat = null, viewPos = null, moving = false, BACK = 3.4, LIFT = 1.1, TILT = -0.15;
+  function applyCam() { camera.rotation.set(pitch + (third ? TILT : 0), yaw, 0); }
+
+  function pathBetween(a, b) {
+    var ca = cellOf(a.x, a.z), cb = cellOf(b.x, b.z), pts = [a];
+    function door(k) { var d = ROOMS[k].d; return { x: d[0] * HALF, z: d[1] * HALF }; }
+    function gate(k) { var d = ROOMS[k].d; return { x: d[0] * 3.4, z: d[1] * 3.4 }; }
+    if (ca !== cb) {
+      if (ca !== 'lobby') pts.push(door(ca), gate(ca));
+      if (cb !== 'lobby') pts.push(gate(cb), door(cb));
+    }
+    pts.push(b);
+    return pts;
+  }
+  function flyTo(x, z, finalYaw) {
+    if (seat && !pendingSit) { seat = null; seated = false; sitTween = null; }
+    var from = { x: camera.position.x, z: camera.position.z };
+    var pts = pathBetween(from, { x: x, z: z }), segs = [], total = 0;
+    for (var i = 1; i < pts.length; i++) {
+      var dx = pts[i].x - pts[i - 1].x, dz = pts[i].z - pts[i - 1].z, len = Math.hypot(dx, dz);
+      if (len > 0.001) { segs.push({ a: pts[i - 1], dx: dx, dz: dz, len: len, yaw: Math.atan2(-dx, -dz), start: total }); total += len; }
+    }
+    if (!segs.length) { yawT = finalYaw; pitchT = 0; return; }
+    flight = { segs: segs, total: total, T: Math.max(0.5, total / 4.2), t: 0, final: finalYaw };
+  }
+  function goRoom(k) {
+    closePanel();
+    var c = roomCenter(k), d = ROOMS[k].d;
+    if (k === 'lobby') flyTo(0, 3.2, 0);
+    else flyTo(c.x - d[0] * 3, c.z - d[1] * 3, Math.atan2(-d[0], -d[1]));
+  }
+  function goExhibit(ex) { var st = standFor(ex); openPanel(ex); flyTo(st.x, st.z, st.yaw); }
+
+  var hits = [], ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), drag = null;
+  // 長椅只有在同一個展廳裡才能點（射線不會被牆擋住，所以要自己限制）
+  function pickBench(e) { var h = castAt(e, benchList), k = h ? h.object.userData.bench : null; return k && cellOf(camera.position.x, camera.position.z) === k ? k : null; }
+  function pick(e) { var h = castAt(e, hits); return h ? h.object.userData.ex : null; }
+  function castAt(e, list) {
+    var r = canvas.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    var cp = camera.position.clone();
+    if (viewPos) camera.position.set(viewPos.x, viewPos.y, viewPos.z);   // 用畫面上實際的鏡頭位置做射線
+    camera.updateMatrixWorld(true);
+    ray.setFromCamera(ndc, camera);
+    camera.position.copy(cp); camera.updateMatrixWorld(true);
+    return ray.intersectObjects(list, false)[0] || null;
+  }
+  function walkToPoint(e) {
+    var r = canvas.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    var cp = camera.position.clone();
+    if (viewPos) camera.position.set(viewPos.x, viewPos.y, viewPos.z);
+    camera.updateMatrixWorld(true);
+    ray.setFromCamera(ndc, camera);
+    camera.position.copy(cp); camera.updateMatrixWorld(true);
+    var pt = new THREE.Vector3();
+    if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), pt)) return;
+    if (!walkable(pt.x, pt.z, true)) return;
+    var dx = pt.x - cp.x, dz = pt.z - cp.z;
+    var fy = Math.hypot(dx, dz) > 0.5 ? Math.atan2(-dx, -dz) : yaw;
+    closePanel();
+    flyTo(pt.x, pt.z, fy);
+  }
+  canvas.addEventListener('pointerdown', function (e) { var sh = castAt(e, sculptHits); drag = { x: e.clientX, y: e.clientY, moved: false, spin: sh ? sh.object.userData.spin : null }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', function (e) {
+    if (drag) {
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) > 5) { drag.moved = true; canvas.classList.add('dragging'); }
+      if (drag.moved && drag.spin) {
+        drag.spin.rotation.y += dx * 0.012;
+        sculpts.forEach(function (s) { if (s.group === drag.spin) s.pausedUntil = performance.now() + 2500; });
+        drag.x = e.clientX; drag.y = e.clientY;
+      } else if (drag.moved) {
+        yaw += dx * 0.0042; pitch += dy * 0.003;
+        pitch = Math.max(-0.7, Math.min(0.7, pitch));
+        yawT = yaw; pitchT = pitch; flight = null;
+        drag.x = e.clientX; drag.y = e.clientY;
+      }
+    } else canvas.classList.toggle('over', !!(pick(e) || pickBench(e) || (avatar && avatar.visible && castAt(e, orbHits))));
+  });
+  canvas.addEventListener('pointerup', function (e) {
+    var d = drag; drag = null; canvas.classList.remove('dragging');
+    if (d && !d.moved && avatar && avatar.visible && castAt(e, orbHits)) { showOrbInfo(); return; }
+    if (d && !d.moved) { var ex = pick(e); if (ex) goExhibit(ex); else { var bk = pickBench(e); if (bk) clickBench(bk); else walkToPoint(e); } }
+  });
+  /* 鍵盤移動：↑↓ 前進後退，←→ 左右平移（WASD 同），Q/E 轉向，1–5 直接去某個展廳 */
+  var MOVE = { ArrowUp: 'f', w: 'f', W: 'f', ArrowDown: 'b', s: 'b', S: 'b', ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', q: 'tl', Q: 'tl', e: 'tr', E: 'tr' };
+  var held = {};
+  var SPEED = 3.4, TURN = 1.7, M = 0.5, DW = DOORW / 2 - 0.4;
+  // 可走區域：大廳、四個展室，加上四個門洞；中央展臺與四張長椅是障礙物
+  function walkable(x, z, ignoreBench) {
+    if (x * x + z * z < 1.0) return false;                       // 大廳展臺
+    for (var si = 0; si < solids.length; si++) { var so = solids[si]; if ((x - so.x) * (x - so.x) + (z - so.z) * (z - so.z) < so.r * so.r) return false; }   // 3D 展品的展臺
+    var k, c, d;
+    for (k = 0; k < 4 && !ignoreBench; k++) {                     // 長椅
+      var key = 'ABCD'.charAt(k); c = roomCenter(key); d = ROOMS[key].d;
+      var hw = (d[0] === 0 ? 1.3 : 0.4) + 0.4, hd = (d[0] === 0 ? 0.4 : 1.3) + 0.4;
+      if (Math.abs(x - c.x) < hw && Math.abs(z - c.z) < hd) return false;
+    }
+    if (Math.abs(x) <= HALF - M && Math.abs(z) <= HALF - M) return true;
+    for (k = 0; k < 4; k++) {
+      var kk = 'ABCD'.charAt(k); c = roomCenter(kk); d = ROOMS[kk].d;
+      if (Math.abs(x - c.x) <= HALF - M && Math.abs(z - c.z) <= HALF - M) return true;
+      if (d[0] === 0 ? (Math.abs(x) <= DW && Math.abs(z - d[1] * HALF) <= 0.6) : (Math.abs(z) <= DW && Math.abs(x - d[0] * HALF) <= 0.6)) return true;
+    }
+    return false;
+  }
+  /* ---- 長椅：走近後按 F（或點按鈕、點長椅）坐下；方向鍵站起來 ---- */
+  var BENCH_HALF = { A: [1.3, 0.4], C: [1.3, 0.4], B: [0.4, 1.3], D: [0.4, 1.3] };
+  function nearestBench(x, z) {
+    var best = null, bd = 1.25;
+    ['A', 'B', 'C', 'D'].forEach(function (k) {
+      var c = roomCenter(k), h = BENCH_HALF[k];
+      var dd = Math.hypot(Math.max(Math.abs(x - c.x) - h[0], 0), Math.max(Math.abs(z - c.z) - h[1], 0));
+      if (dd < bd) { bd = dd; best = k; }
+    });
+    return best;
+  }
+  function outwardYaw(k) { var d = ROOMS[k].d; return Math.atan2(-d[0], -d[1]); }
+  function lobbySide(k, dist) { var c = roomCenter(k), d = ROOMS[k].d; return { x: c.x - d[0] * dist, z: c.z - d[1] * dist }; }
+  function sitAt(k) {
+    var c = roomCenter(k), d = ROOMS[k].d, x = camera.position.x, z = camera.position.z;
+    var along = d[0] === 0 ? (x - c.x) : (z - c.z), slot = along >= 0 ? 0.6 : -0.6;
+    var to = d[0] === 0 ? { x: c.x + slot, z: c.z } : { x: c.x, z: c.z + slot };
+    flight = null; pendingSit = null;
+    seat = { key: k, x: to.x, z: to.z, yaw: outwardYaw(k) };
+    sitTween = { t: 0, T: 0.45, from: { x: x, z: z }, to: to, sit: true };
+    closePanel();
+  }
+  function standUp() {
+    if (!seat) return;
+    var p = lobbySide(seat.key, 1.5);
+    seated = false;
+    sitTween = { t: 0, T: 0.35, from: { x: camera.position.x, z: camera.position.z }, to: p, sit: false };
+  }
+  function toggleSit() {
+    if (seat) { if (seated) standUp(); return; }
+    var k = nearestBench(camera.position.x, camera.position.z);
+    if (k) sitAt(k);
+  }
+  function clickBench(k) {
+    if (seat && seat.key === k) { if (seated) standUp(); return; }
+    if (nearestBench(camera.position.x, camera.position.z) === k) { sitAt(k); return; }
+    var p = lobbySide(k, 1.5);
+    pendingSit = k; flyTo(p.x, p.z, outwardYaw(k));
+  }
+  var sitBtn = $('sit');
+  sitBtn.addEventListener('click', toggleSit);
+  function updateSitUI() {
+    var label = null;
+    var key = ('ontouchstart' in window) ? '' : '（F）';   // 觸控裝置沒有鍵盤，不顯示快捷鍵
+    if (seat) label = seated ? '站起來' + key : null;
+    else if (nearestBench(camera.position.x, camera.position.z)) label = '坐下' + key;
+    sitBtn.hidden = !label;
+    if (label && sitBtn.textContent !== label) sitBtn.textContent = label;
+  }
+  function stepSit(dt) {
+    if (sitTween) {
+      sitTween.t += dt;
+      var u = Math.min(1, sitTween.t / sitTween.T), e = ease(u);
+      camera.position.set(sitTween.from.x + (sitTween.to.x - sitTween.from.x) * e, EYE, sitTween.from.z + (sitTween.to.z - sitTween.from.z) * e);
+      if (sitTween.sit) { yawT = seat.yaw; }
+      if (u >= 1) { if (sitTween.sit) seated = true; else seat = null; sitTween = null; }
+    }
+    if (pendingSit && !flight && !seat) { var k = pendingSit; pendingSit = null; if (nearestBench(camera.position.x, camera.position.z) === k) sitAt(k); }
+  }
+
+  function walk(dt) {
+    moving = false;
+    var f = (held.f ? 1 : 0) - (held.b ? 1 : 0), r = (held.r ? 1 : 0) - (held.l ? 1 : 0), t = (held.tl ? 1 : 0) - (held.tr ? 1 : 0);
+    if (!f && !r && !t) return;
+    pendingSit = null;
+    if (seat) {   // 坐著時：左右（←→／AD／QE）只轉視角，前後才會站起來
+      if (seated && !f) { var tt = t + (held.l ? 1 : 0) - (held.r ? 1 : 0); if (tt) { yaw += tt * TURN * dt; yawT = yaw; } return; }
+      if (seated) standUp();
+      return;
+    }
+    flight = null;
+    moving = !!(f || r);
+    if (t) { yaw += t * TURN * dt; yawT = yaw; }
+    if (f || r) {
+      var len = Math.hypot(f, r), sp = SPEED * dt / len;
+      var dx = (-Math.sin(yaw) * f + Math.cos(yaw) * r) * sp, dz = (-Math.cos(yaw) * f - Math.sin(yaw) * r) * sp;
+      var x = camera.position.x, z = camera.position.z;
+      if (!walkable(x, z) || walkable(x + dx, z + dz)) { x += dx; z += dz; }  // 站在障礙物裡（例如飛行終點）時先自由走出來
+      // 撞牆時沿著牆滑動
+      else if (walkable(x + dx, z)) x += dx;
+      else if (walkable(x, z + dz)) z += dz;
+      camera.position.set(x, EYE, z);
+    }
+  }
+  function onKey(e) {
+    if (root.hidden || dead || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Escape') { closePanel(); return; }
+    if (e.key >= '1' && e.key <= '5') { goRoom(ORDER[+e.key - 1]); return; }
+    if (e.key === 'v' || e.key === 'V') { third = !third; return; }
+    if (e.key === 'f' || e.key === 'F') { toggleSit(); return; }
+    var m = MOVE[e.key];
+    if (!m) return;
+    e.preventDefault();
+    held[m] = true;
+  }
+  function onKeyUp(e) { var m = MOVE[e.key]; if (m) held[m] = false; }
+  function onBlur() { held = {}; }
+  window.addEventListener('keydown', onKey);
+  window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('blur', onBlur);
+
+  /* ---------- loop ---------- */
+  var lastCell = '', whereEl = $('where'), last = performance.now();
+  /* 第一次走進某個展廳時，浮出一張這個廳的介紹卡（每個廳只出現一次） */
+  var welcome = $('welcome'), seenRoom = {};
+  function hideWelcome() { welcome.hidden = true; }
+  /* 點到小人身邊的光球：說明三顆光球代表什麼 */
+  function showOrbInfo() {
+    var pr = (hooks && hooks.profile) || {}, ROWS = [['N', '#e07aa8', '粉色', '自戀', '被看見的渴望'], ['M', '#d9a441', '金色', '馬基維利主義', '策略與布局'], ['P', '#4fb8c4', '青色', '精神病態相關傾向', '衝動與邊界']];
+    welcome.innerHTML = ''; welcome.style.setProperty('--wc', '#ebe8e1');
+    var h = document.createElement('h2'); h.textContent = '你身邊的三顆光球';
+    var sb = document.createElement('div'); sb.className = 'wsub'; sb.textContent = '它們是你的三種力量';
+    var p = document.createElement('p'); p.textContent = '這三顆光球一路跟著你。光球越大、越亮、離你越近，代表這股力量在你身上越強。';
+    welcome.appendChild(h); welcome.appendChild(sb); welcome.appendChild(p);
+    ROWS.forEach(function (r) {
+      var x = pr[r[0]], ok = !!(x && x.n >= 3), lv = !ok ? '這次答的題太少，光球沒有亮起來' : x.pct > 65 ? '在你身上偏強' : x.pct < 35 ? '在你身上偏弱' : '在你身上中等';
+      var row = document.createElement('p'); row.className = 'orbrow';
+      var dot = document.createElement('span'); dot.className = 'orbdot'; dot.style.background = ok ? r[1] : '#4a4b52';
+      row.appendChild(dot); row.appendChild(document.createTextNode(r[2] + '：' + r[3] + '（' + r[4] + '）— ' + lv));
+      welcome.appendChild(row);
+    });
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = '知道了'; b.addEventListener('click', hideWelcome);
+    welcome.appendChild(b); welcome.hidden = false;
+  }
+  function showWelcome(k) {
+    var r = ROOMS[k]; if (!r.intro) return;
+    welcome.innerHTML = '';
+    welcome.style.setProperty('--wc', r.css);
+    var h = document.createElement('h2'); h.textContent = k === 'lobby' ? '大廳' : '展廳 ' + k + '　' + r.label;
+    var s = document.createElement('div'); s.className = 'wsub'; s.textContent = r.sub;
+    var p = document.createElement('p'); p.textContent = r.intro;
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = '知道了';
+    b.addEventListener('click', hideWelcome);
+    welcome.appendChild(h); welcome.appendChild(s); welcome.appendChild(p); welcome.appendChild(b);
+    welcome.hidden = false;
+  }
+  function setWhere(k) {
+    var r = ROOMS[k];
+    whereEl.innerHTML = '';
+    var b = document.createElement('b'); b.textContent = k === 'lobby' ? '大廳' : '展廳 ' + k + '　' + r.label; b.style.color = r.css;
+    whereEl.appendChild(b);
+    whereEl.appendChild(document.createTextNode(k === 'lobby' ? '點上方展廳，或看向門牌走進去' : r.sub));
+    root.style.setProperty('--accent', r.css);
+    if (ringMat) ringMat.color.setHex(r.hex);
+    Array.prototype.forEach.call(nav.children, function (el) { el.setAttribute('aria-current', el.dataset.room === k ? 'true' : 'false'); });
+  }
+  function step(dt) {
+    if (!reduce && scene.userData.anim) { var tNow = performance.now() / 1000; scene.userData.anim.forEach(function (f) { f(dt, tNow); }); }
+    if (!reduce) { var nowMs = performance.now(); sculpts.forEach(function (s) { if (nowMs > s.pausedUntil && !(drag && drag.spin === s.group && drag.moved)) s.group.rotation.y += dt * 0.35; }); }
+    walk(dt);
+    stepSit(dt);
+    if (flight) {
+      flight.t += dt;
+      var p = Math.min(1, flight.t / flight.T), s = walkEase(p) * flight.total, sg = flight.segs[flight.segs.length - 1];
+      for (var i = 0; i < flight.segs.length; i++) { if (s <= flight.segs[i].start + flight.segs[i].len) { sg = flight.segs[i]; break; } }
+      var u = Math.min(1, Math.max(0, (s - sg.start) / sg.len));
+      camera.position.set(sg.a.x + sg.dx * u, EYE, sg.a.z + sg.dz * u);
+      yawT = yaw + angDiff(sg.yaw, yaw) * (1 - smooth(0.72, 1, p)) + angDiff(flight.final, yaw) * smooth(0.72, 1, p);
+      pitchT = 0;
+      if (p >= 1) { yawT = flight.final; flight = null; }
+    }
+    if (!drag || !drag.moved) {
+      var k = 1 - Math.exp(-6 * dt);
+      yaw += angDiff(yawT, yaw) * k; pitch += (pitchT - pitch) * k;
+    }
+    if (flight) moving = true;
+    applyCam();
+    updateSitUI();
+    var cell = cellOf(camera.position.x, camera.position.z);
+    if (cell !== lastCell) { lastCell = cell; setWhere(cell); hideWelcome(); if (!seenRoom[cell]) { seenRoom[cell] = true; showWelcome(cell); } }
+    if (scene.userData.title) scene.userData.title.rotation.y = Math.atan2(camera.position.x, camera.position.z);
+  }
+  function frame(now) {
+    if (!running || dead) { looping = false; return; }
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    step(dt);
+    renderFrame();
+    requestAnimationFrame(frame);
+  }
+  function kick() { if (built && running && !dead && !looping) { looping = true; last = performance.now(); requestAnimationFrame(frame); } }
+
+  function resize() {
+    if (dead || root.hidden) return;
+    var phone = window.innerWidth <= 720;
+    root.classList.toggle('sheet', !panel.hidden && phone);
+    var r = $('stage').getBoundingClientRect(), w = r.width, h = Math.max(1, r.height);
+    if (w < 1) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    var side = (!panel.hidden && !phone) ? panel.getBoundingClientRect().width : 0;
+    if (side) camera.setViewOffset(w, h, side / 2, 0, w, h); else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+
+  var fontsReady = (document.fonts && document.fonts.load)
+    ? Promise.race([
+        Promise.all([document.fonts.load('700 40px "Noto Serif TC"', '鏡像之室'), document.fonts.load('400 30px "Noto Sans TC"', '自戀')]),
+        new Promise(function (res) { setTimeout(res, 1800); })
+      ])
+    : Promise.resolve();
+  fontsReady.catch(function () {}).then(function () {
+    if (dead) return;
+    hits = build(); built = true;
+    resize(); setWhere('lobby'); kick();
+  });
+
+  return {
+    webgl: true,
+    resume: function () { running = true; resize(); kick(); },
+    pause: function () { running = false; },
+    destroy: function () {
+      dead = true; running = false;
+      window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur); window.removeEventListener('resize', resize);
+      try { renderer.dispose(); } catch (e) {}
+      root.innerHTML = '';
+    },
+    go: function (id) { EXHIBITS.forEach(function (x) { if (x.id === id) goExhibit(x); }); },
+    goRoom: goRoom,
+    // 測試用：停掉迴圈，手動前進並畫一格
+    _pos: function () { return { view: viewPos, x: camera.position.x, z: camera.position.z, yaw: yaw, third: third, avatarVisible: !!(avatar && avatar.visible), seated: seated, seatKey: seat && seat.key, sitLabel: sitBtn.hidden ? null : sitBtn.textContent }; },
+    _spin: function () { return sculpts.map(function (s) { return s.group.rotation.y; }); },
+    _project: function (id) {   // 測試用：展品中心在畫面上的位置（用實際渲染的鏡頭）
+      var ex = EXHIBITS.filter(function (x) { return x.id === id; })[0], a = ex._a, cp = camera.position.clone();
+      if (viewPos) camera.position.set(viewPos.x, viewPos.y, viewPos.z);
+      camera.updateMatrixWorld(true);
+      var v = new THREE.Vector3(a.x + a.nx * 0.2, 2.4, a.z + a.nz * 0.2).project(camera);
+      camera.position.copy(cp); camera.updateMatrixWorld(true);
+      var r = canvas.getBoundingClientRect();
+      return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height, inFront: v.z < 1 };
+    },
+    _projectBench: function (k) {
+      var c = roomCenter(k), cp = camera.position.clone();
+      if (viewPos) camera.position.set(viewPos.x, viewPos.y, viewPos.z);
+      camera.updateMatrixWorld(true);
+      var v = new THREE.Vector3(c.x, 0.5, c.z).project(camera);
+      camera.position.copy(cp); camera.updateMatrixWorld(true);
+      var r = canvas.getBoundingClientRect();
+      return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height, inFront: v.z < 1 };
+    },
+    _turnAvatar: function (r) { debugTurn = r; },
+    _orbScreen: function (i) {   // 測試用：某顆光球在畫面上的位置
+      var v = new THREE.Vector3(), cp = camera.position.clone(); orbHits[i].getWorldPosition(v);
+      if (viewPos) camera.position.set(viewPos.x, viewPos.y, viewPos.z); camera.updateMatrixWorld(true);
+      v.project(camera); camera.position.copy(cp); camera.updateMatrixWorld(true);
+      var r = canvas.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
+    },
+    _step: function (dt, n) { for (var i = 0; i < (n || 1); i++) step(dt); renderFrame(); }
+  };
+}
+
+</script>
+<script>
+const DATA = {"cal":{"items":{"M1":{"dim":"M","a":1.30929,"b":[-3.69048,-2.39296,-1.54153,0.19425],"reversed":false},"M2":{"dim":"M","a":2.21636,"b":[-1.71618,-0.8607,-0.26751,0.89372],"reversed":false},"M3":{"dim":"M","a":1.58816,"b":[-2.22025,-0.93263,0.00092,1.23898],"reversed":false},"M4":{"dim":"M","a":0.99698,"b":[-3.04252,-1.42982,-0.49799,1.60407],"reversed":false},"M5":{"dim":"M","a":2.92992,"b":[-1.50315,-0.8338,-0.35121,0.62031],"reversed":false},"M6":{"dim":"M","a":2.32324,"b":[-1.68571,-1.04638,-0.45612,0.62947],"reversed":false},"M7":{"dim":"M","a":1.52498,"b":[-3.50888,-2.60422,-1.86537,-0.20965],"reversed":false},"M8":{"dim":"M","a":1.64641,"b":[-1.88435,-0.64026,0.28048,1.37651],"reversed":false},"M9":{"dim":"M","a":1.84728,"b":[-2.78936,-1.90214,-1.14863,0.36671],"reversed":false},"N1":{"dim":"N","a":1.37849,"b":[-2.38314,-0.9848,0.12624,1.70586],"reversed":false},"N2":{"dim":"N","a":1.11277,"b":[-1.62095,-0.3859,0.64982,2.14749],"reversed":true},"N3":{"dim":"N","a":1.68518,"b":[-1.38688,0.01134,0.98341,2.11343],"reversed":false},"N4":{"dim":"N","a":1.52312,"b":[-1.29799,-0.03857,0.88995,2.06883],"reversed":false},"N5":{"dim":"N","a":1.38236,"b":[-2.49393,-1.28867,-0.25491,1.22087],"reversed":false},"N6":{"dim":"N","a":1.07524,"b":[-1.95912,-0.17045,0.63917,1.94385],"reversed":true},"N7":{"dim":"N","a":1.4132,"b":[-1.4829,-0.24845,0.5213,1.88709],"reversed":false},"N8":{"dim":"N","a":1.2609,"b":[-2.40211,-0.85491,-0.13985,1.09661],"reversed":true},"N9":{"dim":"N","a":1.29995,"b":[-2.63307,-1.22588,-0.12205,1.31921],"reversed":false},"P1":{"dim":"P","a":1.80958,"b":[-1.59471,-0.46973,0.30183,1.44178],"reversed":false},"P2":{"dim":"P","a":0.88432,"b":[-2.20161,-0.13431,0.95615,2.95858],"reversed":true},"P3":{"dim":"P","a":1.51907,"b":[-1.11503,0.14737,0.87641,1.85612],"reversed":false},"P4":{"dim":"P","a":1.2027,"b":[-0.74727,0.57937,1.35306,2.61343],"reversed":false},"P5":{"dim":"P","a":1.51436,"b":[-2.43649,-1.38449,-0.71982,0.92823],"reversed":false},"P6":{"dim":"P","a":1.98897,"b":[-1.50271,-0.37225,0.50183,1.52247],"reversed":false},"P7":{"dim":"P","a":0.61076,"b":[-0.90474,0.67964,1.3991,3.62342],"reversed":true},"P8":{"dim":"P","a":0.99505,"b":[-0.76963,0.04838,0.9871,2.08679],"reversed":false},"P9":{"dim":"P","a":1.92696,"b":[-1.08081,-0.04402,0.54203,1.37154],"reversed":false}},"dims":{"M":{"theta_quantiles_0_to_100":[-3.22591,-2.21074,-1.95837,-1.80935,-1.68165,-1.54923,-1.46694,-1.38833,-1.31176,-1.25407,-1.20513,-1.15655,-1.10638,-1.06543,-1.0227,-0.97848,-0.93866,-0.90073,-0.86173,-0.82542,-0.79112,-0.75727,-0.72931,-0.70049,-0.66282,-0.63059,-0.59961,-0.57012,-0.54115,-0.51227,-0.48204,-0.4499,-0.42139,-0.39787,-0.37303,-0.35223,-0.32285,-0.3008,-0.27461,-0.25104,-0.22882,-0.2074,-0.18388,-0.16132,-0.13817,-0.11046,-0.08964,-0.06794,-0.04273,-0.01625,0.00362,0.0288,0.04654,0.07106,0.08919,0.11624,0.14164,0.16518,0.18927,0.21384,0.23381,0.25511,0.27677,0.30536,0.32524,0.35295,0.38219,0.40734,0.43509,0.46542,0.48687,0.51361,0.54834,0.57563,0.60628,0.63855,0.67233,0.70704,0.74879,0.7794,0.8184,0.85889,0.88994,0.92921,0.97956,1.02419,1.06283,1.12534,1.15745,1.23873,1.27035,1.35918,1.40262,1.48836,1.53486,1.66344,1.7032,1.80082,2.05062,2.05062,2.05062]},"N":{"theta_quantiles_0_to_100":[-2.90521,-2.14051,-1.8567,-1.69518,-1.57943,-1.46461,-1.37577,-1.28969,-1.22361,-1.16025,-1.10511,-1.06012,-1.01338,-0.96651,-0.9298,-0.89105,-0.85179,-0.82263,-0.79484,-0.76376,-0.73251,-0.70795,-0.67956,-0.6543,-0.62781,-0.60405,-0.57949,-0.55215,-0.52947,-0.50291,-0.4783,-0.45226,-0.43308,-0.40984,-0.38279,-0.35955,-0.33615,-0.31203,-0.29217,-0.26933,-0.24661,-0.22435,-0.20427,-0.18401,-0.16586,-0.14389,-0.12034,-0.09976,-0.07688,-0.05366,-0.03026,-0.00786,0.01221,0.03339,0.05838,0.07794,0.09931,0.12141,0.14209,0.16449,0.18679,0.21313,0.23883,0.26316,0.28921,0.3145,0.34111,0.36401,0.38575,0.41124,0.43772,0.46424,0.49282,0.52025,0.55086,0.57888,0.61029,0.64267,0.67094,0.70567,0.74242,0.77586,0.81629,0.85252,0.89831,0.93633,0.98455,1.03442,1.07822,1.13062,1.19148,1.25013,1.33305,1.40095,1.50161,1.61669,1.73029,1.89633,2.11001,2.40928,2.74904]},"P":{"theta_quantiles_0_to_100":[-2.53379,-2.21921,-1.95905,-1.80659,-1.68876,-1.57028,-1.47874,-1.39673,-1.32459,-1.25844,-1.19893,-1.12966,-1.08227,-1.03041,-0.98688,-0.94056,-0.89914,-0.85737,-0.82091,-0.78509,-0.75029,-0.71365,-0.67796,-0.64902,-0.61714,-0.59116,-0.56435,-0.53511,-0.5098,-0.478,-0.45577,-0.42933,-0.4044,-0.37731,-0.35579,-0.33146,-0.30887,-0.28622,-0.26217,-0.23815,-0.21436,-0.19569,-0.17225,-0.14979,-0.128,-0.10113,-0.07836,-0.05857,-0.0384,-0.01657,0.00721,0.02955,0.05272,0.07668,0.10497,0.12513,0.14711,0.16755,0.18969,0.21192,0.23582,0.25626,0.27915,0.30333,0.3265,0.3518,0.37507,0.39805,0.41933,0.44334,0.46716,0.49141,0.51958,0.54819,0.57619,0.60468,0.63277,0.66212,0.69504,0.72445,0.75544,0.7863,0.81788,0.8539,0.88885,0.92672,0.9713,1.01818,1.07074,1.12241,1.17785,1.23645,1.3046,1.3718,1.4618,1.56349,1.68402,1.82574,2.02079,2.26233,2.75662]}}},"bank":{"_note":"en = SD3 原句 (Paulhus & Jones, 2011)，IRT 參數只對這些原句校準。zh = 本專案自行翻譯，尚未做過心理計量驗證，翻譯是否改變題意需另行檢查。reversed = 反向計分題。","scale_labels_zh":["完全不同意","不同意","中立","同意","完全同意"],"dims":{"M":{"name_zh":"馬基維利主義","room":"操盤者之室"},"N":{"name_zh":"自戀","room":"鏡像之室"},"P":{"name_zh":"精神病態相關傾向","room":"無聲之室"}},"items":{"M1":{"en":"It's not wise to tell your secrets.","zh":"別輕易把自己的祕密說出去，才是明智的。","reversed":false},"M2":{"en":"I like to use clever manipulation to get my way.","zh":"我喜歡用聰明的操弄手段來達成我的目的。","reversed":false},"M3":{"en":"Whatever it takes, you must get the important people on your side.","zh":"不論用什麼方法，都必須讓重要的人站在你這邊。","reversed":false},"M4":{"en":"Avoid direct conflict with others because they may be useful in the future.","zh":"要避免與人正面衝突，因為對方將來可能派得上用場。","reversed":false},"M5":{"en":"It's wise to keep track of information that you can use against people later.","zh":"把日後可以用來對付別人的資訊記下來，是明智的。","reversed":false},"M6":{"en":"You should wait for the right time to get back at people.","zh":"你應該等到適當的時機，再向別人報復。","reversed":false},"M7":{"en":"There are things you should hide from other people because they don't need to know.","zh":"有些事情應該對別人隱瞞，因為他們不需要知道。","reversed":false},"M8":{"en":"Make sure your plans benefit you, not others.","zh":"要確保你的計畫是對你有利，而不是對別人有利。","reversed":false},"M9":{"en":"Most people can be manipulated.","zh":"大多數的人都是可以被操弄的。","reversed":false},"N1":{"en":"People see me as a natural leader.","zh":"別人認為我天生就是領導者。","reversed":false},"N2":{"en":"I hate being the center of attention.","zh":"我討厭成為注目的焦點。","reversed":true},"N3":{"en":"Many group activities tend to be dull without me.","zh":"很多團體活動少了我就會變得很無聊。","reversed":false},"N4":{"en":"I know that I am special because everyone keeps telling me so.","zh":"我知道自己很特別，因為大家都一直這樣告訴我。","reversed":false},"N5":{"en":"I like to get acquainted with important people.","zh":"我喜歡結識重要的人物。","reversed":false},"N6":{"en":"I feel embarrassed if someone compliments me.","zh":"被人稱讚的時候，我會覺得尷尬。","reversed":true},"N7":{"en":"I have been compared to famous people.","zh":"我曾經被拿來和名人相比。","reversed":false},"N8":{"en":"I am an average person.","zh":"我是一個普通人。","reversed":true},"N9":{"en":"I insist on getting the respect I deserve.","zh":"我堅持要得到我應得的尊重。","reversed":false},"P1":{"en":"I like to get revenge on authorities.","zh":"我喜歡向掌權的人報復。","reversed":false},"P2":{"en":"I avoid dangerous situations.","zh":"我會避開危險的情境。","reversed":true},"P3":{"en":"Payback needs to be quick and nasty.","zh":"報復必須又快又狠。","reversed":false},"P4":{"en":"People often say I'm out of control.","zh":"別人常說我失控。","reversed":false},"P5":{"en":"It's true that I can be mean to others.","zh":"我確實有可能對別人很刻薄。","reversed":false},"P6":{"en":"People who mess with me always regret it.","zh":"惹到我的人，最後都會後悔。","reversed":false},"P7":{"en":"I have never gotten into trouble with the law.","zh":"我從來沒有惹上過法律上的麻煩。","reversed":true},"P8":{"en":"I enjoy having sex with people I hardly know.","zh":"我喜歡和幾乎不認識的人發生性行為。","reversed":false},"P9":{"en":"I'll say anything to get what I want.","zh":"為了得到我想要的，我什麼話都說得出口。","reversed":false}}}};
+const SC = {"M1":{"s":"你和一位新同事越聊越熟。他自然地分享了一件自己的私事，然後看著你，似乎在等你也說說自己的祕密。","q":"你會怎麼回應？","o":["我也把自己的祕密說出來，沒什麼好藏的","挑一兩件無關緊要的事跟他分享","看氣氛，有些能說、有些不說","笑著帶過，只聊些表面的事","什麼都不說。祕密一旦說出去，就失去掌控了"]},"M2":{"s":"你想讓團隊採用你的方案，但主管比較偏向另一位同事的想法。正面說服，看起來希望不大。","q":"你會怎麼做？","o":["把兩個方案的優缺點攤開，讓大家決定，輸了就算了","私下找主管，坦白說出我的理由","先私下找幾位同事溝通，讓他們在會議上支持我","事先安排好誰先發言、怎麼提問，讓討論自然往我的方案靠","設計好整個過程，讓主管以為這是他自己想出來的結論"]},"M3":{"s":"部門裡有一位影響力很大的資深前輩。他的價值觀和你不太合，也不太看好你，但他的一句話可以左右很多事。","q":"你會怎麼處理和他的關係？","o":["照自己的方式做事，不特別去拉攏他","保持禮貌，有事才互動","偶爾主動請教，維持一般的關係","刻意多花時間迎合他的喜好，讓他對我有好感","不論他喜不喜歡，我都要把他拉到我這邊，包括做些違背自己心意的事"]},"M4":{"s":"一位合作夥伴的做法讓你很不滿，但你知道他手上有你以後可能需要的人脈。","q":"你會怎麼辦？","o":["直接當面講清楚，不管之後關係會變怎樣","找適當的時機坦白溝通，但語氣收斂","只針對這件事談，並盡量保住彼此的關係","忍下來，不要把關係弄僵","絕對不起衝突，甚至繼續對他友善，因為將來說不定用得上他"]},"M5":{"s":"你偶然得知一位同事過去一件不太光彩的小事。目前這件事和你完全無關。","q":"你會怎麼處理這個資訊？","o":["當作沒聽到，也不會再提起","沒有特別記，只提醒自己別往外說","不會刻意去記，但也不會刻意忘掉","默默記在心裡，說不定哪天有用","把細節記清楚，需要的時候就能拿來牽制他"]},"M6":{"s":"有人在大家面前搶了你的功勞。你當下很生氣，但他之後說不定會需要你幫忙。","q":"你打算怎麼處理？","o":["算了，報復沒有意義","當面把話講清楚，之後就不再追究","先放在心裡，看之後情況再說","記著這件事，等他有求於我的時候，讓他吃點苦頭","耐心等到最好的時機，讓他付出同樣的代價"]},"M7":{"s":"你正在面試新工作，進行得不錯但還沒有結果。現在的同事關心地問：「你最近有什麼打算嗎？」","q":"你會怎麼回答？","o":["照實說，沒什麼好隱瞞的","大部分照實說，細節帶過就好","說有在考慮一些選項，但不講細節","說沒有什麼特別的打算","完全不透露。這件事和他們無關，確定了再讓他們知道"]},"M8":{"s":"你和朋友合辦一個小專案。有一個版本對整體最好，另一個版本讓你拿到比較多好處，但朋友會吃虧一些。","q":"你會選哪一個？","o":["選對整體最好的版本，即使我吃虧","選對整體好的版本，我的好處少一點也沒關係","想辦法找一個雙方都能接受的折衷","選對我比較有利的版本，但不特別說明","選對我最有利的版本。朋友自己會照顧自己"]},"M9":{"s":"你看到一家店用「限時」「只剩最後三件」的話術，周圍的人爭相下單。","q":"你怎麼看這種現象？","o":["大多數人會自己判斷，不容易被這類話術影響","有些人會被影響，但多數人其實很清醒","大概一半一半","大部分人只要用對方法，就會被帶著走","幾乎每個人都能被操弄，只是看用什麼方法"]},"N1":{"s":"新成立的小組第一次開會，大家沉默了一會兒，沒有人知道該由誰來帶。","q":"接下來通常會怎麼發展？","o":["我會安靜等別人先開口，我不習慣帶頭","我看看有沒有人先出聲，沒人才會說話","我提一個簡單的建議，但不會主導","我自然地起頭分配工作，大家通常也接受","一冷場，大家就會自然地看向我，等我開口帶領"]},"N2":{"s":"聚會上大家突然安靜下來，全都轉頭看向你，請你分享一下最近的近況。","q":"你當下的感覺是？","o":["太好了，我喜歡這種時刻，會說上一大段","滿開心的，很自然地分享","還好，簡單說兩句","有點不自在，想趕快把話題轉開","非常討厭這種感覺，只想趕快躲掉"]},"N3":{"s":"朋友揪了一場週末出遊，但你臨時有事，無法參加。","q":"你覺得這場活動會怎麼樣？","o":["沒有我，他們一樣會玩得很開心","大概差不多，少我一個不影響","可能少一點熱鬧，但沒什麼差別","我不去的話，氣氛多少會冷一些","我不在，大家一定會覺得少了什麼，活動會變得很無聊"]},"N4":{"s":"最近有很多人都對你說過：「你真的很特別。」","q":"聽到這些話，你心裡怎麼想？","o":["這只是客套話，我不覺得自己特別","謝謝他們的好意，但我覺得自己和多數人差不多","或許在某些地方有點不一樣","聽多了，我也越來越相信這件事","大家都這樣說，我早就知道自己很特別"]},"N5":{"s":"你參加一場活動，得知一位在業界很有影響力的人物也在現場，旁邊剛好有個空位。","q":"你會怎麼做？","o":["不會特別上前，我更想和身邊的人聊天","碰到再打招呼，不會刻意","有機會的話，試著認識一下","主動過去自我介紹，並想辦法留下聯絡方式","一定要認識他，我會設法讓他記得我"]},"N6":{"s":"開會時，主管當著所有人的面稱讚你這次的表現。","q":"你當下的反應是？","o":["很享受，甚至希望他多說一些","開心地向他道謝","微笑點頭，沒有特別的感覺","有點不好意思，趕快說是大家的功勞","覺得很尷尬，只想讓這一刻趕快過去"]},"N7":{"s":"朋友聚會上，有人看著你說：「你很像某個名人耶。」","q":"你過去有被這樣比較過嗎？","o":["從來沒有人把我和名人相比","很少，大概一兩次","偶爾會有人這樣說","蠻常聽到有人說我像某位名人","這幾乎是常態，常常有人這樣比較我"]},"N8":{"s":"有人問你：「如果要用一句話介紹你，你會怎麼說？」","q":"你的回答比較接近哪一種？","o":["我很不一樣，絕對不是普通人","我有幾個地方很突出","有些地方特別，有些地方很普通","我大致上和多數人差不多","我就是一個很普通的人"]},"N9":{"s":"你正在會議上發言，有人打斷你，還用不太客氣的語氣否定你的想法。","q":"你會怎麼做？","o":["算了，不想為這種小事計較","當下忍住，事後也不再提","事後找機會私下提醒他","當場請他讓我把話說完，並要他尊重我","我絕不讓這種事輕易過去，我會要求他當眾道歉"]},"P1":{"s":"你認為主管的一項決定很不公平，害你吃了大虧。這時你剛好拿到一份能讓他難堪的資料。","q":"你會怎麼處理？","o":["不會使用，我也不覺得需要報復","用正式管道向上反映或申訴","私下抱怨，但不會真的動手","有機會就讓他難堪一下，感覺滿痛快的","我會把資料用在他身上。看掌權的人付出代價，我樂在其中"]},"P2":{"s":"朋友約你去體驗一項刺激、但有受傷風險的活動，例如高空或極限運動。","q":"你的反應是？","o":["超想去，越危險越有趣","有興趣，風險只是小事","看情況，評估之後可以試試","傾向不去，另外找比較安全的活動","一定避開，這種危險的事我不碰"]},"P3":{"s":"有人在網路上散布關於你的不實謠言，很多人已經看到了。","q":"你會怎麼回應？","o":["不理會，或只用事實澄清就好","私下請對方停止，並要求更正","公開反駁，但不攻擊他本人","立刻回擊，讓他知道惹我的後果","用最快、最狠的方式還擊，要讓他當場吃到苦頭"]},"P4":{"s":"想一想朋友或家人曾經怎麼評論你的情緒或行為。","q":"有人說過你「失控」嗎？","o":["從來沒有人這樣說過","很少，偶爾一次","有時候會被這樣說","不少人這樣說過我","常常有人說我失控、太誇張"]},"P5":{"s":"有位同事一再犯同樣的錯，還害你得重做工作，你越來越不耐煩。","q":"你會怎麼對他說話？","o":["很溫和地提醒，不會說重話","直接提醒他，語氣可能稍微直一點","有時候會說出刺耳的話","常常說出傷人的話，事後才發現","故意說很刻薄的話，讓他知道自己有多糟"]},"P6":{"s":"有人在背後故意使絆子，害你失去一個很想要的機會。","q":"之後這個人會怎麼樣？","o":["我不會做什麼，他不會因為我而後悔","我可能冷處理，但不會有後續","我會要他負責任，但不至於報復","我不會馬上動作，但他最後多半會後悔","我一定會讓他後悔。惹到我的人，從來沒有好下場"]},"P7":{"s":"朋友聊到：「你這輩子有沒有惹過什麼法律上的麻煩？」","q":"你的情況比較接近哪一種？","o":["有過多次，而且不是小事","有過一次比較嚴重的","只有一些小事，像罰單或小糾紛","幾乎沒有，頂多非常輕微的小事","完全沒有，我從來沒惹過法律上的麻煩"]},"P8":{"s":"你在旅行途中，於酒吧認識一個很聊得來、但幾乎不認識的人，對方明顯對你有好感。","q":"你的想法是？","o":["絕對不會，我只想和熟悉、信任的人親密","不太會，也不覺得這種事有吸引力","看氣氛，但不會輕易發生","願意，而且覺得這種輕鬆的相遇滿有趣","很享受，這種和陌生人之間的刺激正是我喜歡的"]},"P9":{"s":"你非常想拿到一個名額。面試官問起一項你其實沒做過的經驗。","q":"你會怎麼回答？","o":["照實回答，沒有就是沒有","說沒做過，但強調我願意學","稍微誇大自己做過的相關事情","說成做過類似的事，反正沒人能查證","為了拿到名額，什麼說法都可以，我會編出最有說服力的答案"]}};
+const NNMODEL = {"version":1,"dims":[162,48,32,6],"items":["M1","M2","M3","M4","M5","M6","M7","M8","M9","N1","N2","N3","N4","N5","N6","N7","N8","N9","P1","P2","P3","P4","P5","P6","P7","P8","P9"],"zmean":[0.8236513137817383,0.31002476811408997,-2.9429924488067627,-3.6687145233154297,1.0256917476654053,-2.800523281097412],"zstd":[4.330985069274902,3.6244587898254395,3.6765079498291016,4.241846561431885,4.046086311340332,3.5204484462738037],"tensors":{"W1":{"shape":[162,48],"scale":0.0037347814068198204,"b64":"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"},"b1":{"shape":[48],"scale":0.003493719035759568,"b64":"7V0qMkE1NygsFj5ZIx1nNOBNOxpZMVIMRSJlZAw8fyA0Ux149w/KQhD2ESJ2/W35"},"W2":{"shape":[48,32],"scale":0.0071583702228963375,"b64":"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"},"b2":{"shape":[32],"scale":0.0026400370988994837,"b64":"JQ9I/xB7Vk0IACEUKH8uB/cqHUQDZF4GSBwfJFgxDA8="},"W3":{"shape":[32,6],"scale":0.004808525089174509,"b64":"yfUiGWsK7cuJ2wAsaPy57wTI8yQABw7yOTAEG/v8eisoLA88vh8L9yGZNgLTTS7r6+Qh+drTAAAAAQD/KPYf9zP8yUAj2QMrNg7uyg5R6pdJk58WH/bq9SHWvPggKd/XJDX/KcwxJ8Ic6gHAKM4pDhlHEBMBxEDsFME4JgA53u7ZgersWAjFOa5T0gDbNBgM4N44mbAD5gsEwv4t+ADhAinUCDywHyO7m8oJyObB/lkixhPwzx7nyucI99Yb36DQ"},"b3":{"shape":[6],"scale":0.0006009556236676872,"b64":"bzz8mH+O"},"V1":{"shape":[6,32],"scale":0.010057453997433186,"b64":"lup/Pg3QzucMLQ4r/7QRKhgw5AQMGygx59vr6fXmGxsfLhED6wzED8FFCfEK7k0k7vMiEArzwdTMwvFV/xjsH/sUKCBD1vEU8xlI9vvx3qgYLQIotvDvFPYjO8v7BcwfwMwXs0BYMScl4gWeLvelxiGx8J3oA5vcFvQsHhHGzxke7vPf+RJAIC0GOCfhIBYx+vP5EqzqAuvv3ef1QQEBEvT4JTILvOQTrN0AtSv1sdIdOgoJ6StDtA8j+RYl1R0T"},"c1":{"shape":[32],"scale":0.0025241735856980085,"b64":"KEYn4PviXiIffxPxHRHfFgT5x+4iDlZB8u3+KVYWG74="},"V2":{"shape":[32,48],"scale":0.0055997977033257484,"b64":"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"},"c2":{"shape":[48],"scale":0.0036802662070840597,"b64":"/CtBCGoGf/0pCRDzGwwOFwUwDyDODf3/HgrACt4OES7kCAAAX93oFRgZEQMSNQMH"},"V3":{"shape":[48,135],"scale":0.0028666562866419554,"b64":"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"},"c3":{"shape":[135],"scale":0.0028556908946484327,"b64":"0+D+JhLl9hIf1Q41LeW/KCbwAcsPBdoW8ePpDAoZ1t/H9k8nQSDHuMPG5R5AzPv+KRXaySwdAA74Bw7hTgrm2fcEBioKxCkA2uIlKdX1DRTeysMTf9XbEBY04NkAJia91BVUEUr+6OnhCt/+KgXWsbwtaPX7F/T6MK7EICNLuvvP90E79bur"}},"note":"masked autoencoder trained on 17,715 SD3 respondents (80% train); int8 per-tensor quantised","types":{"note":"k=8 types per dimension: k-means on each person's 9-item profile with its own mean removed (pattern, not level); D: k-means on 6-d latent z. Fit on 14,172 training respondents with random CAT-like masks; unanswered items filled with the network's prediction.","M":{"C":[[0.7723,-1.3403,-0.3988,0.2475,-0.1145,0.1449,0.9745,-0.5463,0.2607],[0.6686,-0.0997,-1.5376,-0.2321,0.2032,0.2583,0.8309,-0.5531,0.4615],[1.0026,-0.5034,-0.1946,0.5159,-0.6607,-1.1565,1.1651,-0.6346,0.4662],[-1.1484,0.2183,0.0067,0.0242,0.0622,0.0025,0.5892,-0.4263,0.6716],[0.5002,-0.0123,-0.1551,0.103,0.0921,0.174,0.6766,-1.7367,0.3582],[0.8657,-0.3137,-0.393,-0.2371,-1.1753,-0.1483,1.0773,-0.4072,0.7315],[0.2549,-0.0567,-0.1236,-0.2078,0.0394,0.0262,0.2586,-0.3003,0.1094],[0.5098,0.1543,-0.2287,-1.8614,0.2872,0.2139,0.6325,-0.2373,0.5296]],"share":[0.102,0.1006,0.112,0.0519,0.1017,0.101,0.3379,0.093]},"N":{"C":[[0.5737,0.5181,-0.6603,-0.6282,0.2292,0.0434,-0.3752,0.695,-0.3958],[-0.0962,-0.0885,-0.7048,-0.7218,0.3215,1.2867,-0.5934,0.344,0.2524],[0.4416,-0.0362,-0.2523,-0.2572,0.8829,-0.1931,-0.2422,-1.0543,0.7108],[0.1235,-0.3883,-0.5554,-0.6338,0.8663,-0.3046,-0.7772,0.6417,1.028],[-0.0367,-0.2032,-0.7705,-0.6836,0.3528,-0.1919,1.0469,0.3079,0.1783],[-0.0634,-0.111,-0.1475,-0.0371,0.0638,-0.0808,-0.2431,0.3559,0.2632],[0.368,0.0346,-0.153,-0.1341,0.6093,-1.6446,-0.0604,0.4494,0.5308],[0.3943,-1.6171,-0.2143,-0.0788,0.7692,-0.4374,0.0309,0.4957,0.6575]],"share":[0.1571,0.0929,0.1137,0.1447,0.0982,0.2061,0.0837,0.1037]},"P":{"C":[[0.2826,-0.0193,-0.1092,-0.5144,1.4509,0.1904,-0.4692,-0.5393,-0.2725],[0.0682,0.0188,-0.5308,-0.6199,0.7485,-0.2142,1.5179,-0.4855,-0.503],[0.3837,-0.3272,-0.3955,-1.0754,1.0373,0.3761,-1.2604,0.4428,0.8184],[0.3061,-0.1471,0.2414,-0.4453,0.1646,0.0855,-0.1715,-0.1125,0.0787],[-0.0761,1.0597,-0.6824,-0.2921,0.5804,-0.1683,0.0855,-0.104,-0.4027],[0.1004,0.0673,-0.6092,-0.7891,0.5936,-0.2566,0.0565,1.3644,-0.5273],[0.6205,-0.7295,0.5583,-0.6284,1.2813,0.809,-1.3618,-1.1972,0.6479],[0.1288,-0.1547,-0.417,1.0155,0.9207,0.0647,-0.879,-0.7472,0.0681]],"share":[0.2017,0.1027,0.1261,0.1425,0.1186,0.0966,0.134,0.0778]},"Z":{"C":[[-0.034,0.6544,-0.4602,0.4838,0.556,-0.2355],[0.088,-0.151,-0.0238,-0.48,-0.3352,0.4207],[-0.6911,-0.7488,0.9648,-0.6009,-0.7653,-0.3938],[0.3896,-1.0198,1.091,-0.3497,-1.0489,0.8374],[-0.816,0.1319,-0.0781,-0.1819,-0.1841,-0.5087],[0.2324,0.4811,0.2363,0.3463,0.1551,1.0692],[1.0291,0.5951,-0.5552,1.2666,0.8386,0.4427],[-0.2434,-0.2796,0.4799,0.6346,0.0497,-0.0826]],"share":[0.1677,0.1185,0.1239,0.0933,0.1406,0.104,0.1093,0.1427]}}};
+const nnet = new window.SD3NN.NN(NNMODEL);
+const E = window.SD3Engine;
+const bank = new E.Bank(DATA.cal);
+const $ = id => document.getElementById(id);
+let sess = null, cur = null, log = [], snaps = [], museum = null, exhibits = [];
+const SHOW = id => ['s-intro', 's-quiz', 's-result'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+
+$('agree').addEventListener('change', e => ($('start').disabled = !e.target.checked));
+$('start').addEventListener('click', start);
+$('again').addEventListener('click', () => { if (museum) { museum.destroy(); museum = null; } $('museum').hidden = true; $('agree').checked = false; $('start').disabled = true; SHOW('s-intro'); });
+$('enter').addEventListener('click', () => {
+  const m = $('museum'); m.hidden = false;
+  if (!museum) museum = createMuseum(exhibits, { profile: window.__result, onBack: () => { museum.pause(); m.hidden = true; } });
+  else museum.resume();
+});
+$('skipbtn').addEventListener('click', () => answer(null));
+$('backbtn').addEventListener('click', back);
+
+function start() { sess = new E.Session(bank, { seStop: 0.45, minPerDim: 3, topK: 3, shuffle: true }); log = []; snaps = []; SHOW('s-quiz'); next(); }
+
+function next() {
+  if (sess.done()) return finish();
+  cur = sess.nextItem();
+  if (!cur) return finish();
+  show(null);
+}
+
+function show(prevRaw) {
+  const sc = SC[cur];
+  $('story').textContent = sc.s;
+  $('qtext').textContent = sc.q;
+  $('backbtn').disabled = !log.length;
+  $('count').textContent = '第 ' + (sess.asked.length + 1) + ' 題';
+  $('prog').style.width = Math.min(95, (sess.asked.length / 18) * 100) + '%';
+  const box = $('opts'); box.innerHTML = '';
+  sc.o.forEach((lab, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.type = 'button';
+    b.title = DATA.bank.scale_labels_zh[i];
+    const nb = document.createElement('b'); nb.textContent = i + 1;
+    const sp = document.createElement('span'); sp.textContent = lab;
+    b.appendChild(nb); b.appendChild(sp);
+    if (prevRaw === i + 1) b.style.borderColor = 'var(--gold)';
+    b.addEventListener('click', () => answer(i + 1));
+    box.appendChild(b);
+  });
+}
+
+function answer(raw) {
+  if (!cur) return;
+  const keyed = raw == null ? null : E.keyResponse(bank, cur, raw);
+  const cp = o => { const r = {}; Object.keys(o).forEach(k => r[k] = Array.isArray(o[k]) ? o[k].slice() : o[k]); return r; };
+  snaps.push({ item: cur, ll: cp(sess.ll), answered: cp(sess.answered), asked: sess.asked.slice() });
+  sess.update(cur, keyed);
+  log.push({ item: cur, raw: raw, keyed: keyed });
+  cur = null;
+  next();
+}
+
+function back() {
+  if (!log.length || !snaps.length) return;
+  const s = snaps.pop(), last = log.pop();
+  sess.ll = s.ll; sess.answered = s.answered; sess.asked = s.asked;
+  cur = s.item;
+  show(last.raw);
+}
+
+document.addEventListener('keydown', e => {
+  if ($('s-quiz').classList.contains('hidden') || !cur) return;
+  if (e.key === 'Backspace') { e.preventDefault(); back(); return; }
+  if (e.key >= '1' && e.key <= '5') answer(+e.key);
+});
+
+function band(p) { return p < 35 ? '低於多數人' : p > 65 ? '高於多數人' : '接近多數人'; }
+
+function finish() {
+  $('prog').style.width = '100%';
+  const r = sess.result(), box = $('dims'); box.innerHTML = '';
+  E.DIMS.forEach(d => {
+    const m = DATA.bank.dims[d], x = r[d];
+    const lo = Math.round(x.pctLo), hi = Math.round(x.pctHi), mid = Math.round(x.pct);
+    const el = document.createElement('div'); el.className = 'dim';
+    el.innerHTML =
+      '<div class="hd"><span class="nm">' + m.name_zh + '</span><span class="rm">' + m.room + ' · 答了 ' + x.n + ' 題</span></div>' +
+      '<div class="track"><div class="band" style="left:' + lo + '%;width:' + Math.max(2, hi - lo) + '%"></div><div class="dot" style="left:' + mid + '%"></div></div>' +
+      '<div class="ticks"><span>0</span><span>50</span><span>100</span></div>' +
+      '<p class="mute" style="margin-top:8px">在公開樣本中大約落在第 ' + mid + ' 百分位（合理範圍 ' + lo + '–' + hi + '）。' +
+      (x.n < 3 ? '回答題數太少，這項不列入判讀。' : band(mid) + '。') + '</p>';
+    box.appendChild(el);
+  });
+  const ans = {}; log.forEach(l => { if (l.keyed != null) ans[l.item] = l.keyed; });
+  const nn = nnet.predict(ans); nn.types = nnet.types(nn, ans); window.__nn = nn;
+  exhibits = window.SD3Exhibits.generate(bank, sess, log, { scale_labels_zh: DATA.bank.scale_labels_zh, items: DATA.bank.items }, nn);
+  $('exinfo').textContent = '展廳裡有 ' + exhibits.length + ' 件展品，由程式依你的作答產生；其中四件 3D 展品的外形由一個神經網路（用公開資料訓練，在你的瀏覽器裡執行，不會上傳）算出，標「AI 推測」的是模型對你沒答的題的猜測，不是你的答案。你的小人腰上有三條帶子：金色＝馬基維利主義、粉色＝自戀、青色＝精神病態相關傾向；越亮代表百分位越高，答題太少的維度會是暗灰色。';
+  SHOW('s-result');
+  window.__result = r;
+}
+window.__sess = () => sess;
+window.__exhibits = () => exhibits;
+window.__museum = () => museum;
+</script>
+</body>
+</html>

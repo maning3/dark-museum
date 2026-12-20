@@ -1,0 +1,38 @@
+{
+ "_note": "en = SD3 原句 (Paulhus & Jones, 2011)，IRT 參數只對這些原句校準。zh = 本專案自行翻譯，尚未做過心理計量驗證，翻譯是否改變題意需另行檢查。reversed = 反向計分題。",
+ "scale_labels_zh": ["完全不同意", "不同意", "中立", "同意", "完全同意"],
+ "dims": {
+  "M": {"name_zh": "馬基維利主義", "room": "操盤者之室"},
+  "N": {"name_zh": "自戀", "room": "鏡像之室"},
+  "P": {"name_zh": "精神病態相關傾向", "room": "無聲之室"}
+ },
+ "items": {
+  "M1": {"en": "It's not wise to tell your secrets.", "zh": "別輕易把自己的祕密說出去，才是明智的。", "reversed": false},
+  "M2": {"en": "I like to use clever manipulation to get my way.", "zh": "我喜歡用聰明的操弄手段來達成我的目的。", "reversed": false},
+  "M3": {"en": "Whatever it takes, you must get the important people on your side.", "zh": "不論用什麼方法，都必須讓重要的人站在你這邊。", "reversed": false},
+  "M4": {"en": "Avoid direct conflict with others because they may be useful in the future.", "zh": "要避免與人正面衝突，因為對方將來可能派得上用場。", "reversed": false},
+  "M5": {"en": "It's wise to keep track of information that you can use against people later.", "zh": "把日後可以用來對付別人的資訊記下來，是明智的。", "reversed": false},
+  "M6": {"en": "You should wait for the right time to get back at people.", "zh": "你應該等到適當的時機，再向別人報復。", "reversed": false},
+  "M7": {"en": "There are things you should hide from other people because they don't need to know.", "zh": "有些事情應該對別人隱瞞，因為他們不需要知道。", "reversed": false},
+  "M8": {"en": "Make sure your plans benefit you, not others.", "zh": "要確保你的計畫是對你有利，而不是對別人有利。", "reversed": false},
+  "M9": {"en": "Most people can be manipulated.", "zh": "大多數的人都是可以被操弄的。", "reversed": false},
+  "N1": {"en": "People see me as a natural leader.", "zh": "別人認為我天生就是領導者。", "reversed": false},
+  "N2": {"en": "I hate being the center of attention.", "zh": "我討厭成為注目的焦點。", "reversed": true},
+  "N3": {"en": "Many group activities tend to be dull without me.", "zh": "很多團體活動少了我就會變得很無聊。", "reversed": false},
+  "N4": {"en": "I know that I am special because everyone keeps telling me so.", "zh": "我知道自己很特別，因為大家都一直這樣告訴我。", "reversed": false},
+  "N5": {"en": "I like to get acquainted with important people.", "zh": "我喜歡結識重要的人物。", "reversed": false},
+  "N6": {"en": "I feel embarrassed if someone compliments me.", "zh": "被人稱讚的時候，我會覺得尷尬。", "reversed": true},
+  "N7": {"en": "I have been compared to famous people.", "zh": "我曾經被拿來和名人相比。", "reversed": false},
+  "N8": {"en": "I am an average person.", "zh": "我是一個普通人。", "reversed": true},
+  "N9": {"en": "I insist on getting the respect I deserve.", "zh": "我堅持要得到我應得的尊重。", "reversed": false},
+  "P1": {"en": "I like to get revenge on authorities.", "zh": "我喜歡向掌權的人報復。", "reversed": false},
+  "P2": {"en": "I avoid dangerous situations.", "zh": "我會避開危險的情境。", "reversed": true},
+  "P3": {"en": "Payback needs to be quick and nasty.", "zh": "報復必須又快又狠。", "reversed": false},
+  "P4": {"en": "People often say I'm out of control.", "zh": "別人常說我失控。", "reversed": false},
+  "P5": {"en": "It's true that I can be mean to others.", "zh": "我確實有可能對別人很刻薄。", "reversed": false},
+  "P6": {"en": "People who mess with me always regret it.", "zh": "惹到我的人，最後都會後悔。", "reversed": false},
+  "P7": {"en": "I have never gotten into trouble with the law.", "zh": "我從來沒有惹上過法律上的麻煩。", "reversed": true},
+  "P8": {"en": "I enjoy having sex with people I hardly know.", "zh": "我喜歡和幾乎不認識的人發生性行為。", "reversed": false},
+  "P9": {"en": "I'll say anything to get what I want.", "zh": "為了得到我想要的，我什麼話都說得出口。", "reversed": false}
+ }
+}

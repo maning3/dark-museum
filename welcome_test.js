@@ -1,0 +1,25 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader'] });
+  const p = await b.newPage({ viewport: { width: 1000, height: 700 } });
+  const errs = []; p.on('pageerror', e => errs.push(String(e)));
+  await p.route(/fonts\.(googleapis|gstatic)\.com|cdnjs/, r => r.request().url().includes('three') ? r.fulfill({ path: '/tmp/three/package/build/three.min.js', contentType: 'text/javascript' }) : r.abort());
+  await p.goto('file:///home/claude/sd3_museum/app.html');
+  await p.check('#agree'); await p.click('#start');
+  let n = 0; while (await p.$eval('#s-quiz', e => !e.classList.contains('hidden')) && n++ < 40) await p.keyboard.press('3');
+  await p.click('#enter');
+  await p.waitForFunction(() => window.__museum() && window.__museum().webgl, null, { timeout: 15000 });
+  await p.evaluate(() => window.__museum().pause());
+  const S = (k = 1) => p.evaluate(k => window.__museum()._step(0.05, k), k);
+  const W = () => p.evaluate(() => { const w = document.getElementById('m-welcome'); return w.hidden ? null : w.querySelector('h2').textContent; });
+  await S(2); console.log('進入大廳:', await W());
+  await p.screenshot({ path: '/tmp/welcome_lobby.png' });
+  await p.click('#m-welcome button'); console.log('按知道了後:', await W());
+  await p.evaluate(() => window.__museum().goRoom('D')); await S(150); console.log('第一次進 D:', await W());
+  await p.screenshot({ path: '/tmp/welcome_D.png' });
+  await p.evaluate(() => window.__museum().goRoom('lobby')); await S(150); console.log('回大廳:', await W());
+  await p.evaluate(() => window.__museum().goRoom('D')); await S(150); console.log('第二次進 D:', await W());
+  await p.evaluate(() => window.__museum().goRoom('A')); await S(150); console.log('進 A:', await W());
+  await p.evaluate(() => window.__museum().goRoom('B')); await S(150); console.log('A→B 進 B:', await W(), errs);
+  await b.close();
+})();

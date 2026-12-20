@@ -1,0 +1,32 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader'] });
+  const p = await b.newPage({ viewport: { width: 1000, height: 700 } });
+  const errs = []; p.on('pageerror', e => errs.push(String(e)));
+  await p.route(/fonts\.(googleapis|gstatic)\.com|cdnjs/, r => r.request().url().includes('three') ? r.fulfill({ path: '/tmp/three/package/build/three.min.js', contentType: 'text/javascript' }) : r.abort());
+  await p.goto('file:///home/claude/sd3_museum/app.html');
+  await p.check('#agree'); await p.click('#start');
+  let n = 0; while (await p.$eval('#s-quiz', e => !e.classList.contains('hidden')) && n++ < 40) await p.keyboard.press('4');
+  await p.click('#enter');
+  await p.waitForFunction(() => window.__museum() && window.__museum().webgl, null, { timeout: 15000 });
+  await p.evaluate(() => window.__museum().pause());
+  const S = (k = 1) => p.evaluate(k => window.__museum()._step(0.05, k), k);
+  await p.click('#m-welcome button').catch(() => {});
+  await p.evaluate(() => window.__museum().goRoom('A')); await S(150);
+  await p.click('#m-welcome button').catch(() => {});
+  const pt = await p.evaluate(() => window.__museum()._project('A-001'));
+  console.log('project', JSON.stringify(pt));
+  const sp0 = await p.evaluate(() => window.__museum()._spin()), y0 = (await p.evaluate(() => window.__museum()._pos())).yaw;
+  await p.mouse.move(pt.x, pt.y); await p.mouse.down(); await p.mouse.move(pt.x + 80, pt.y, { steps: 5 }); await p.mouse.up();
+  const sp1 = await p.evaluate(() => window.__museum()._spin()), y1 = (await p.evaluate(() => window.__museum()._pos())).yaw;
+  console.log('drag on sculpture: spin changed =', sp1[0] !== sp0[0], ' camera yaw changed =', y1 !== y0, ' panel open =', await p.evaluate(() => !document.getElementById('m-panel').hidden));
+  await p.mouse.click(pt.x, pt.y); await S(2);
+  console.log('click on sculpture: panel open =', await p.evaluate(() => !document.getElementById('m-panel').hidden), await p.evaluate(() => document.getElementById('m-panel').textContent.slice(0, 40)));
+  await p.waitForTimeout(3000); const a = (await p.evaluate(() => window.__museum()._spin()))[0]; await S(40);
+  const c = (await p.evaluate(() => window.__museum()._spin()))[0]; console.log('autospin advanced after 2s:', c !== a);
+  // 展臺是障礙物：往展臺中心走不會穿過去
+  await p.evaluate(() => window.__museum().goRoom('A')); await S(150);
+  await p.keyboard.down('ArrowUp'); await S(120); await p.keyboard.up('ArrowUp');
+  const q = await p.evaluate(() => window.__museum()._pos()); console.log('走向展臺後位置', q.x.toFixed(2), q.z.toFixed(2), '（展臺中心 z=-15.6，半徑 0.95）', errs);
+  await b.close();
+})();

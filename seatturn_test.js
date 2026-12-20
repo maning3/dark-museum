@@ -1,0 +1,28 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader'] });
+  const p = await b.newPage({ viewport: { width: 1000, height: 700 } });
+  const errs = []; p.on('pageerror', e => errs.push(String(e)));
+  await p.route(/fonts\.(googleapis|gstatic)\.com|cdnjs/, r => r.request().url().includes('three') ? r.fulfill({ path: '/tmp/three/package/build/three.min.js', contentType: 'text/javascript' }) : r.abort());
+  await p.goto('file:///home/claude/sd3_museum/app.html');
+  await p.check('#agree'); await p.click('#start');
+  let n = 0; while (await p.$eval('#s-quiz', e => !e.classList.contains('hidden')) && n++ < 40) await p.keyboard.press('3');
+  await p.click('#enter'); await p.waitForTimeout(800);
+  await p.waitForFunction(() => window.__museum() && window.__museum().webgl, null, { timeout: 15000 });
+  await p.waitForTimeout(1500);
+  await p.evaluate(() => window.__museum().pause());
+  const S = (k = 1) => p.evaluate(k => window.__museum()._step(0.05, k), k);
+  const pos = () => p.evaluate(() => window.__museum()._pos());
+  await p.evaluate(() => window.__museum().goRoom('A')); await S(120);
+  await p.keyboard.down('ArrowUp'); await S(60); await p.keyboard.up('ArrowUp'); await S(2);
+  await p.keyboard.press('f'); await S(30);
+  const a = await pos(); console.log('seated', a.seated, a.yaw.toFixed(2));
+  await p.keyboard.down('ArrowLeft'); await S(20); await p.keyboard.up('ArrowLeft'); await S(30);
+  const c = await pos(); console.log('after ArrowLeft: seated', c.seated, 'yaw', c.yaw.toFixed(2), 'xz', c.x.toFixed(2), c.z.toFixed(2));
+  await p.screenshot({ path: '/tmp/seat_left.png' });
+  await p.keyboard.down('e'); await S(20); await p.keyboard.up('e'); await S(30);
+  const d = await pos(); console.log('after E: seated', d.seated, 'yaw', d.yaw.toFixed(2));
+  await p.keyboard.down('ArrowUp'); await S(20); await p.keyboard.up('ArrowUp'); await S(40);
+  const e = await pos(); console.log('after ArrowUp: seated', e.seated, e.seatKey, errs);
+  await b.close();
+})();
